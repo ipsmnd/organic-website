@@ -44,11 +44,12 @@
         <button class="icon-btn position-relative" type="button" id="wishBtn" data-bs-toggle="offcanvas" data-bs-target="#wishCanvas" aria-label="Wishlist">
           <i class="bi bi-heart"></i><span class="count-badge" id="wishCount">0</span>
         </button>
+        <button class="icon-btn open-orders" type="button" aria-label="My orders and bills" title="My orders &amp; bills"><i class="bi bi-receipt"></i></button>
         <button class="cart-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartCanvas" aria-label="Open cart">
           <span class="position-relative"><i class="bi bi-bag"></i><span class="count-badge" id="cartCount">0</span></span>
           <span class="d-none d-sm-block text-start"><small>My Cart</small><strong id="cartTotalTop">$0.00</strong></span>
         </button>
-        <div class="user-chip d-none d-lg-flex"><span class="avatar">AR</span><span>Abdus Rahman</span></div>
+        <button type="button" class="user-chip open-orders d-none d-lg-flex" title="My account"><img class="avatar avatar-img" src="images/profile.jpg" alt="Abdus Rahman"><span>Abdus Rahman</span></button>
       </div>
     </div>
 
@@ -93,6 +94,7 @@
     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
+    <a href="#" class="open-orders profile-card"><img src="images/profile.jpg" alt="Abdus Rahman"><span><b>Abdus Rahman</b><small>My account · orders &amp; bills</small></span><i class="bi bi-chevron-right ms-auto"></i></a>
     <ul class="mobile-nav">
       <li><a href="#home" data-bs-dismiss="offcanvas">Home</a></li>
       <li><a href="#about" data-bs-dismiss="offcanvas">About</a></li>
@@ -100,6 +102,7 @@
       <li><a href="#promotions" data-bs-dismiss="offcanvas">Promotions</a></li>
       <li><a href="#blogs" data-bs-dismiss="offcanvas">Blogs</a></li>
       <li><a href="#footer" data-bs-dismiss="offcanvas">Contact</a></li>
+      <li><a href="#" class="open-orders fw-semibold text-success"><i class="bi bi-receipt"></i> My Orders &amp; Bills</a></li>
     </ul>
     <h6 class="mt-4 mb-2 text-muted text-uppercase small fw-bold">Categories</h6>
     <div class="d-flex flex-wrap gap-2">
@@ -217,9 +220,51 @@
           <p class="mb-1">Thank you, <b id="doneName"></b>. Your order number is</p>
           <div class="order-no" id="orderNo"></div>
           <p class="text-muted small mt-2">Estimated delivery: <b id="doneEta"></b> · Paying by <b id="donePay"></b></p>
-          <button class="btn btn-green mt-2" data-bs-dismiss="modal">Continue shopping</button>
+          <div class="d-flex gap-2 justify-content-center flex-wrap mt-2"><button class="btn btn-orange" id="viewBillBtn"><i class="bi bi-receipt"></i> View my bill</button><button class="btn btn-green" data-bs-dismiss="modal">Continue shopping</button></div>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Orders & bill modal -->
+<div class="modal fade" id="ordersModal" tabindex="-1" aria-labelledby="ordersTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-header border-0 pb-0 no-print">
+        <h5 class="modal-title" id="ordersTitle"><i class="bi bi-person-badge"></i> My Account · Orders &amp; Bills</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="account-card no-print"><img src="images/profile.jpg" alt="Abdus Rahman"><div><h6 class="mb-0">Abdus Rahman</h6><small class="text-muted">Leafora member · <span id="acctOrders">0</span> orders</small></div></div>
+        <div id="ordersListPane">
+          <form class="coupon no-print" id="trackForm" novalidate>
+            <input type="text" id="trackInput" placeholder="Find an order by number (e.g. LF-ABC123)" aria-label="Order number" autocomplete="off">
+            <button type="submit">Find</button>
+          </form>
+          <small id="trackMsg" class="d-block mb-3 text-danger no-print"></small>
+          <div id="ordersList"></div>
+          <div class="cart-empty" id="ordersEmpty"><span>🧾</span><p>No orders yet.<br>Orders you place on this device appear here with their bill.</p><button class="btn btn-green btn-sm" data-bs-dismiss="modal">Start shopping</button></div>
+        </div>
+        <div id="invoicePane" class="d-none">
+          <div class="d-flex gap-2 flex-wrap mb-3 no-print">
+            <button class="btn btn-sm btn-outline-secondary" id="invBack"><i class="bi bi-arrow-left"></i> All orders</button>
+            <button class="btn btn-sm btn-green ms-auto" id="invPrint"><i class="bi bi-printer"></i> Print / Save PDF</button>
+            <button class="btn btn-sm btn-orange" id="invDownload"><i class="bi bi-download"></i> Download</button>
+          </div>
+          <div id="invoiceBody"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Info / policy modal -->
+<div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-header border-0 pb-0"><h5 class="modal-title" id="infoTitle"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body info-body" id="infoBody"></div>
     </div>
   </div>
 </div>
@@ -386,6 +431,8 @@
         <li><button data-filter="drinks">Drinks</button></li>
         <li><button data-filter="spices">Spices</button></li>
         <li><button data-filter="nuts">Nuts</button></li>
+        <li><button data-filter="dairy">Dairy</button></li>
+        <li><button data-filter="packaged">Packaged</button></li>
       </ul>
     </div>
     <div class="grid-bar">
@@ -482,7 +529,7 @@
           <div class="blog-body">
             <small class="meta"><i class="bi bi-person"></i> Be Parvez <i class="bi bi-calendar3 ms-2"></i> Aug 01, 2025</small>
             <h5>What You Should Know About Detox</h5>
-            <a href="#" class="read-more">Read More <i class="bi bi-arrow-right"></i></a>
+            <a href="#" class="read-more" data-info="blog1">Read More <i class="bi bi-arrow-right"></i></a>
           </div>
         </article>
       </div>
@@ -492,7 +539,7 @@
           <div class="blog-body">
             <small class="meta"><i class="bi bi-person"></i> Be Parvez <i class="bi bi-calendar3 ms-2"></i> Aug 01, 2025</small>
             <h5>Pizza With Chicken, Of Tomatoes And Basil</h5>
-            <a href="#" class="read-more">Read More <i class="bi bi-arrow-right"></i></a>
+            <a href="#" class="read-more" data-info="blog2">Read More <i class="bi bi-arrow-right"></i></a>
           </div>
         </article>
       </div>
@@ -502,7 +549,7 @@
           <div class="blog-body">
             <small class="meta"><i class="bi bi-person"></i> Be Parvez <i class="bi bi-calendar3 ms-2"></i> Aug 01, 2025</small>
             <h5>5 Reasons You Must Eat Organic Everyday</h5>
-            <a href="#" class="read-more">Read More <i class="bi bi-arrow-right"></i></a>
+            <a href="#" class="read-more" data-info="blog3">Read More <i class="bi bi-arrow-right"></i></a>
           </div>
         </article>
       </div>
@@ -542,11 +589,11 @@
       </div>
       <div class="col-6 col-lg-2 col-md-3">
         <h6>Useful Links</h6>
-        <ul class="f-links"><li><a href="#">Payment &amp; Tax</a></li><li><a href="#">Terms of Service</a></li><li><a href="#">My Account</a></li><li><a href="#">Return Policy</a></li><li><a href="#">Checkout</a></li></ul>
+        <ul class="f-links"><li><a href="#" data-info="payment">Payment &amp; Tax</a></li><li><a href="#" data-info="terms">Terms of Service</a></li><li><a href="#" class="open-orders">My Account</a></li><li><a href="#" data-info="returns">Return Policy</a></li><li><a href="#" class="open-checkout">Checkout</a></li></ul>
       </div>
       <div class="col-6 col-lg-2 col-md-3">
         <h6>Categories</h6>
-        <ul class="f-links"><li><a href="#popular" class="cat-link" data-cat="fruits">Fruits &amp; Vegetables</a></li><li><a href="#popular" class="cat-link" data-cat="meat">Dairy Products</a></li><li><a href="#popular" class="cat-link" data-cat="all">Package Foods</a></li><li><a href="#popular" class="cat-link" data-cat="drinks">Beverage</a></li><li><a href="#popular" class="cat-link" data-cat="meat">Meat &amp; Fish</a></li></ul>
+        <ul class="f-links"><li><a href="#popular" class="cat-link" data-cat="produce">Fruits &amp; Vegetables</a></li><li><a href="#popular" class="cat-link" data-cat="dairy">Dairy Products</a></li><li><a href="#popular" class="cat-link" data-cat="packaged">Package Foods</a></li><li><a href="#popular" class="cat-link" data-cat="drinks">Beverage</a></li><li><a href="#popular" class="cat-link" data-cat="meat">Meat &amp; Fish</a></li></ul>
       </div>
       <div class="col-lg-4 col-md-12">
         <h6>Newsletter</h6>
@@ -566,7 +613,7 @@
   <div class="footer-bottom">
     <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
       <span>© 2026 Delicacy. All rights reserved.</span>
-      <span class="d-flex gap-3 flex-wrap"><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a><a href="#">Community Policy</a></span>
+      <span class="d-flex gap-3 flex-wrap"><a href="#" data-info="privacy">Privacy Policy</a><a href="#" data-info="terms">Terms &amp; Conditions</a><a href="#" data-info="community">Community Policy</a></span>
     </div>
   </div>
 </footer>
