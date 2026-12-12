@@ -21,6 +21,9 @@ $(function () {
     meat: 'Ethically raised, hormone-free and chilled from farm to your door.',
     drinks: 'Cold-pressed with no added sugar or preservatives. Shake well and serve chilled.',
     spices: 'Sun-dried and stone-ground in small batches to keep every bit of aroma.',
+    dairy: 'Produced by pasture-fed animals and delivered chilled. Keep refrigerated.',
+    packaged: 'Minimally processed pantry staples with no artificial additives.',
+    fish: 'Responsibly caught and delivered on ice the same day.',
     nuts: 'Fresh, lightly roasted and packed in resealable pouches to stay crunchy.'
   };
 
@@ -43,8 +46,19 @@ $(function () {
     { id: 15, name: 'Fresh roasted almonds 250g',      cat: 'nuts',       emoji: '🥜', price: 8.90,  old: 10.50, off: 15, best: false },
     { id: 16, name: 'Red chilli spice powder 100g',    cat: 'spices',     emoji: '🌶️', price: 2.50,  old: 3.00,  off: 17, best: false },
     { id: 17, name: 'Organic turmeric powder 100g',    cat: 'spices',     emoji: '🧂', price: 3.10,  old: 3.80,  off: 18, best: false },
-    { id: 18, name: 'Raw cashew nuts 250g',            cat: 'nuts',       emoji: '🌰', price: 9.40,  old: 11.20, off: 16, best: false }
+    { id: 18, name: 'Raw cashew nuts 250g',            cat: 'nuts',       emoji: '🌰', price: 9.40,  old: 11.20, off: 16, best: false },
+    { id: 19, name: 'Fresh organic whole milk 1L',     cat: 'dairy',      emoji: '🥛', price: 2.60,  old: 3.10,  off: 16, best: false },
+    { id: 20, name: 'Free-range organic eggs 12 pcs',  cat: 'dairy',      emoji: '🥚', price: 4.20,  old: 5.00,  off: 16, best: false },
+    { id: 21, name: 'Aged organic cheddar 200g',       cat: 'dairy',      emoji: '🧀', price: 5.80,  old: 7.00,  off: 17, best: false },
+    { id: 22, name: 'Wild forest honey jar 500g',      cat: 'packaged',   emoji: '🍯', price: 9.99,  old: 12.00, off: 17, best: false },
+    { id: 23, name: 'Whole grain oats 750g',           cat: 'packaged',   emoji: '🥣', price: 3.60,  old: 4.30,  off: 16, best: false },
+    { id: 24, name: 'Multigrain bread loaf',           cat: 'packaged',   emoji: '🍞', price: 2.80,  old: 3.30,  off: 15, best: false },
+    { id: 25, name: 'Fresh river fish 500g',           cat: 'fish',       emoji: '🐟', price: 9.20,  old: 11.00, off: 16, best: false }
   ];
+  var GROUPS = { produce: ['vegetables', 'fruits'], meat: ['meat', 'fish'] };  // filter groups
+  function inFilter(p) {
+    return state.filter === 'all' || (GROUPS[state.filter] || [state.filter]).indexOf(p.cat) > -1;
+  }
 
   var state = { filter: 'all', query: '', sort: 'default', cart: [], wish: [], coupon: null };
   var KEY = 'leafora_shop_v2';
@@ -105,7 +119,7 @@ $(function () {
   function renderPopular() {
     var q = state.query.toLowerCase();
     var list = PRODUCTS.filter(function (p) {
-      return (state.filter === 'all' || p.cat === state.filter) &&
+      return inFilter(p) &&
              (!q || p.name.toLowerCase().indexOf(q) > -1 || p.cat.indexOf(q) > -1);
     });
     var sorters = {
@@ -286,6 +300,7 @@ $(function () {
 
   /* ---------- checkout ---------- */
   var coModal = bootstrap.Modal.getOrCreateInstance('#checkoutModal');
+  var lastOrderNo = '';
   function renderCheckoutSummary() {
     var t = totals();
     $('#coItems').html(state.cart.map(function (c) {
@@ -312,11 +327,14 @@ $(function () {
     var t = totals();
     var no = 'LF-' + Date.now().toString(36).toUpperCase().slice(-6);
     var eta = new Date(Date.now() + 24 * 3600 * 1000).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-    try {
-      var orders = JSON.parse(localStorage.getItem('leafora_orders') || '[]');
-      orders.push({ no: no, total: t.total, items: state.cart, name: $('#coName').val(), at: new Date().toISOString() });
-      localStorage.setItem('leafora_orders', JSON.stringify(orders));
-    } catch (err) { /* ignore */ }
+    saveOrder({
+      no: no, at: new Date().toISOString(), eta: eta,
+      name: $.trim($('#coName').val()), phone: $.trim($('#coPhone').val()), email: $.trim($('#coEmail').val()), addr: $.trim($('#coAddr').val()),
+      pay: $('input[name="pay"]:checked').val(), coupon: state.coupon,
+      lines: state.cart.map(function (c) { var p = byId(c.id); return { name: p.name, emoji: p.emoji, price: p.price, qty: c.qty }; }),
+      sub: t.sub, disc: t.disc, ship: t.ship, total: t.total
+    });
+    lastOrderNo = no;
     $('#doneName').text($.trim($('#coName').val()).split(' ')[0]);
     $('#orderNo').text(no); $('#doneEta').text(eta);
     $('#donePay').text($('input[name="pay"]:checked').val());
@@ -387,6 +405,158 @@ $(function () {
     var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($.trim($('#newsEmail').val()));
     $('#newsError').toggleClass('d-none', ok);
     if (ok) { toast('Subscribed! Use code WELCOME5 in your cart.'); this.reset(); }
+  });
+
+
+  /* =========================================================
+     Orders & bills
+     ========================================================= */
+  var ORDERS_KEY = 'leafora_orders';
+  var STEPS = ['Confirmed', 'Packed', 'Out for delivery', 'Delivered'];
+  var VAT = 0.05;                      // prices already include 5% VAT
+
+  function normalizeOrder(o) {
+    if (!o || !o.no) { return null; }
+    if (!o.lines) {                    // orders saved by the earlier version
+      o.lines = (o.items || []).map(function (c) {
+        var p = byId(c.id); return p ? { name: p.name, emoji: p.emoji, price: p.price, qty: c.qty } : null;
+      }).filter(Boolean);
+    }
+    var sub = o.lines.reduce(function (s, l) { return s + l.price * l.qty; }, 0);
+    if (o.sub == null) { o.sub = sub; }
+    if (o.total == null) { o.total = sub; }
+    o.disc = o.disc || 0; o.ship = o.ship || 0;
+    o.adj = Math.round((o.total - (o.sub - o.disc + o.ship)) * 100) / 100;   // only non-zero for legacy orders
+    o.at = o.at || new Date().toISOString();
+    return o;
+  }
+  function getOrders() {
+    try { return (JSON.parse(localStorage.getItem(ORDERS_KEY)) || []).map(normalizeOrder).filter(Boolean); }
+    catch (e) { return []; }
+  }
+  function saveOrder(o) {
+    try {
+      var all = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+      all.push(o); localStorage.setItem(ORDERS_KEY, JSON.stringify(all));
+    } catch (e) { /* ignore */ }
+  }
+  function findOrder(no) {
+    no = $.trim(no).toUpperCase();
+    return getOrders().filter(function (o) { return o.no.toUpperCase() === no; })[0];
+  }
+  function statusIdx(o) {              // simulated progress based on the order's age
+    var mins = (Date.now() - new Date(o.at).getTime()) / 60000;
+    return mins < 5 ? 0 : mins < 120 ? 1 : mins < 1440 ? 2 : 3;
+  }
+  function fmtDate(iso) {
+    return new Date(iso).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+
+  function invoiceHtml(o) {
+    var rows = o.lines.map(function (l) {
+      return '<tr><td>' + l.emoji + ' ' + esc(l.name) + '</td><td class="c">' + l.qty + '</td><td class="r">' + money(l.price) + '</td><td class="r">' + money(l.price * l.qty) + '</td></tr>';
+    }).join('');
+    var vat = o.total - o.total / (1 + VAT), idx = statusIdx(o);
+    var track = STEPS.map(function (st, i) { return '<li class="' + (i <= idx ? 'done' : '') + '"><span></span>' + st + '</li>'; }).join('');
+    return '<div class="invoice">' +
+      '<div class="inv-head"><div><div class="inv-brand">Leafora <small>Organic</small></div><div class="inv-muted">Qwerlad, 18 East 50th Street, New York, NY 10022<br>hello@leafora.com · +1 (033) 8800 0500</div></div>' +
+      '<div class="r"><div class="inv-title">INVOICE</div><div><b>' + esc(o.no) + '</b></div><div class="inv-muted">' + esc(fmtDate(o.at)) + '</div></div></div>' +
+      '<div class="inv-cols"><div><div class="inv-label">Billed to</div><b>' + esc(o.name || '—') + '</b><br>' + esc(o.phone || '') + (o.email ? '<br>' + esc(o.email) : '') + '</div>' +
+      '<div><div class="inv-label">Deliver to</div>' + esc(o.addr || '—') + '</div>' +
+      '<div><div class="inv-label">Payment</div>' + esc(o.pay || '—') + '<br><span class="inv-muted">Status: ' + STEPS[idx] + '</span></div></div>' +
+      '<table class="inv-table"><thead><tr><th>Item</th><th class="c">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<dl class="inv-totals"><div><dt>Subtotal</dt><dd>' + money(o.sub) + '</dd></div>' +
+      (o.disc > 0 ? '<div><dt>Discount' + (o.coupon ? ' (' + esc(o.coupon) + ')' : '') + '</dt><dd>-' + money(o.disc) + '</dd></div>' : '') +
+      (o.adj !== 0 ? '<div><dt>Delivery / discount (adjusted)</dt><dd>' + (o.adj < 0 ? '-' : '') + money(Math.abs(o.adj)) + '</dd></div>' : '<div><dt>Delivery</dt><dd>' + (o.ship ? money(o.ship) : 'Free') + '</dd></div>') +
+      '<div class="grand"><dt>Total paid / payable</dt><dd>' + money(o.total) + '</dd></div>' +
+      '<div class="inv-muted"><dt>Includes VAT (5%)</dt><dd>' + money(vat) + '</dd></div></dl>' +
+      '<ol class="inv-track">' + track + '</ol>' +
+      '<p class="inv-muted text-center mb-0">Thank you for shopping organic! Estimated delivery: ' + esc(o.eta || '24 hours') + '. This is a demo store invoice.</p></div>';
+  }
+
+  function renderOrders() {
+    var all = getOrders().slice().reverse();
+    $('#ordersEmpty').toggle(all.length === 0); $('#acctOrders').text(all.length);
+    $('#ordersList').html(all.map(function (o) {
+      var n = o.lines.reduce(function (s, l) { return s + l.qty; }, 0), i = statusIdx(o);
+      return '<div class="order-row" data-no="' + esc(o.no) + '">' +
+        '<div class="o-main"><b>' + esc(o.no) + '</b><small class="d-block text-muted">' + esc(fmtDate(o.at)) + ' · ' + n + ' item' + (n === 1 ? '' : 's') + '</small></div>' +
+        '<span class="status-pill s' + i + '">' + STEPS[i] + '</span><b class="o-total">' + money(o.total) + '</b>' +
+        '<button class="btn btn-sm btn-green view-bill">View bill</button></div>';
+    }).join(''));
+  }
+  function showList() { $('#invoicePane').addClass('d-none'); $('#ordersListPane').removeClass('d-none'); renderOrders(); }
+  function showInvoice(no) {
+    var o = findOrder(no); if (!o) { return false; }
+    $('#invoiceBody').html(invoiceHtml(o)).data('no', o.no);
+    $('#ordersListPane').addClass('d-none'); $('#invoicePane').removeClass('d-none');
+    return true;
+  }
+  var ordersModal = bootstrap.Modal.getOrCreateInstance('#ordersModal');
+  function openOrders(no) {
+    $('.offcanvas.show').each(function () { bootstrap.Offcanvas.getOrCreateInstance(this).hide(); });
+    function go() { $('#trackMsg').text(''); $('#trackInput').val(''); showList(); if (no) { showInvoice(no); } ordersModal.show(); }
+    if ($('#checkoutModal').hasClass('show')) { $('#checkoutModal').one('hidden.bs.modal', go); coModal.hide(); }
+    else { go(); }
+  }
+
+  $(document).on('click', '.open-orders', function (e) { e.preventDefault(); openOrders(); });
+  $(document).on('click', '.view-bill', function () { showInvoice($(this).closest('.order-row').data('no')); });
+  $(document).on('click', '.order-row .o-main', function () { showInvoice($(this).closest('.order-row').data('no')); });
+  $('#invBack').on('click', showList);
+  $('#viewBillBtn').on('click', function () { openOrders(lastOrderNo); });
+  $('#invPrint').on('click', function () { window.print(); });
+  $('#trackForm').on('submit', function (e) {
+    e.preventDefault();
+    var v = $.trim($('#trackInput').val());
+    if (!v) { return; }
+    if (showInvoice(v)) { $('#trackMsg').text(''); }
+    else { $('#trackMsg').text('No order “' + v + '” found on this device. Check the number and try again.'); }
+  });
+  $('#invDownload').on('click', function () {
+    var no = $('#invoiceBody').data('no'), o = findOrder(no); if (!o) { return; }
+    var css = 'body{font-family:Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#1c2b22}' + INVOICE_CSS;
+    var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice ' + o.no + '</title><style>' + css + '</style></head><body>' + invoiceHtml(o) + '</body></html>';
+    var url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    var a = document.createElement('a'); a.href = url; a.download = 'Leafora-Invoice-' + o.no + '.html';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  });
+  var INVOICE_CSS = '.invoice{font-size:14px}.inv-head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #2e9e4f;padding-bottom:12px;margin-bottom:14px}' +
+    '.inv-brand{font-size:22px;font-weight:800;color:#0f5a37}.inv-brand small{color:#ff7a1a;font-size:11px;letter-spacing:.14em;text-transform:uppercase}.inv-title{font-size:20px;font-weight:800;color:#2e9e4f}' +
+    '.inv-muted{color:#7a877f;font-size:12px}.r{text-align:right}.c{text-align:center}.inv-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#7a877f;margin-bottom:2px}' +
+    '.inv-cols{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px}.inv-cols>div{flex:1 1 160px}' +
+    '.inv-table{width:100%;border-collapse:collapse;margin-bottom:12px}.inv-table th{background:#e9f7ec;padding:8px;font-size:12px;text-align:left}.inv-table th.r{text-align:right}.inv-table th.c{text-align:center}.inv-table td{padding:8px;border-bottom:1px solid #e6ece7}' +
+    '.inv-totals{margin:0 0 16px auto;max-width:300px}.inv-totals>div{display:flex;justify-content:space-between;padding:3px 0}.inv-totals dt,.inv-totals dd{margin:0;font-weight:500}.inv-totals .grand{border-top:2px solid #1c2b22;margin-top:4px;padding-top:6px;font-size:16px}.inv-totals .grand dt,.inv-totals .grand dd{font-weight:800}' +
+    '.inv-track{list-style:none;display:flex;justify-content:space-between;padding:0;margin:0 0 14px;font-size:11px}.inv-track li{flex:1;text-align:center;color:#9aa6a0}.inv-track li span{display:block;width:14px;height:14px;border-radius:50%;background:#d7e0da;margin:0 auto 4px}.inv-track li.done{color:#0f5a37;font-weight:700}.inv-track li.done span{background:#2e9e4f}';
+
+  /* =========================================================
+     Info / policy pages + link handling
+     ========================================================= */
+  var INFO = {
+    payment: { t: 'Payment & Tax', h: '<h6>Payment methods</h6><p>We accept cash on delivery, card and UPI. This demo store does not take real payments.</p><h6>Tax</h6><p>All prices already include 5% VAT. The VAT amount is shown at the bottom of every bill under <b>My Orders &amp; Bills</b>.</p><h6>Delivery fee</h6><p>Orders of $30 or more (after discounts) ship free; otherwise a flat $3.99 applies.</p><h6>Refunds</h6><p>Approved refunds go back to the original payment method within 3–5 business days.</p>' },
+    terms: { t: 'Terms of Service', h: '<p>By using Leafora Organic you agree to these terms.</p><h6>Orders</h6><p>An order is confirmed once you receive an order number. We may cancel orders if stock runs out and will refund you in full.</p><h6>Pricing</h6><p>Prices and offers can change without notice. Coupons cannot be combined and have no cash value.</p><h6>Your account</h6><p>Please keep your details accurate so we can deliver to you.</p><p class="text-muted small">This is a demo store; the terms are placeholders to replace with your own.</p>' },
+    returns: { t: 'Return Policy', h: '<h6>Fresh produce, meat, dairy</h6><p>If something arrives damaged or not fresh, tell us within 24 hours with a photo and we will replace it or refund you.</p><h6>Packaged goods &amp; drinks</h6><p>Unopened items can be returned within 7 days of delivery.</p><h6>How to start a return</h6><p>Open <b>My Orders &amp; Bills</b>, note your order number and email hello@leafora.com.</p>' },
+    privacy: { t: 'Privacy Policy', h: '<p>In this demo your cart, wishlist and orders are saved only in your own browser (local storage). Nothing is sent to a server. Clear your browser data and they are gone.</p><p>If you connect a real backend, describe here what you collect and why.</p>' },
+    community: { t: 'Community Policy', h: '<p>Be kind and honest in reviews and comments. No spam, hate speech or fake reviews. We may remove content that breaks these rules.</p>' },
+    blog1: { t: 'What You Should Know About Detox', h: '<p>Your liver and kidneys already do the detoxing. Whole fruits, vegetables, fibre and plenty of water simply help them along.</p><p>Skip extreme cleanses. A balanced plate of leafy greens, berries and whole grains beats any juice-only plan.</p>' },
+    blog2: { t: 'Pizza With Chicken, Tomatoes And Basil', h: '<p>Roll out a whole-grain base, spread crushed organic tomatoes, add shredded free-range chicken and bake at 230°C for 12 minutes.</p><p>Finish with fresh basil and a drizzle of olive oil.</p>' },
+    blog3: { t: '5 Reasons You Must Eat Organic Everyday', h: '<ol><li>Fewer synthetic pesticide residues.</li><li>Fresher, seasonal produce.</li><li>Better for soil and pollinators.</li><li>Often richer flavour.</li><li>Supports small local farmers.</li></ol>' }
+  };
+  var infoModal = bootstrap.Modal.getOrCreateInstance('#infoModal');
+  $(document).on('click', '[data-info]', function (e) {
+    e.preventDefault();
+    var d = INFO[$(this).data('info')]; if (!d) { return; }
+    $('#infoTitle').text(d.t); $('#infoBody').html(d.h); infoModal.show();
+  });
+  $(document).on('click', '.open-checkout', function (e) {
+    e.preventDefault();
+    if (!state.cart.length) { toast('Your cart is empty – add something first', 'text-bg-dark'); goToPopular(); return; }
+    $('#checkoutBtn').trigger('click');
+  });
+  // any remaining placeholder link should not jump to the top of the page
+  $(document).on('click', 'a[href="#"]', function (e) {
+    e.preventDefault();
+    if (!$(this).is('[data-info], .open-orders, .open-checkout')) { toast('This link is coming soon', 'text-bg-dark'); }
   });
 
   /* ---------- init ---------- */
