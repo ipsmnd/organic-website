@@ -476,3 +476,7 @@ h1,h2,h3,h4,h5,h6{font-weight:700;letter-spacing:-.01em}
 .zone-row{border:1px solid var(--line);border-radius:14px;padding:.8rem;margin-bottom:.7rem}
 @media(max-width:575.98px){.pv-stage{font-size:9rem}.compare-bar{width:calc(100vw - 24px);justify-content:space-between}.pv-thumb{width:60px;height:60px}}
 @media print{.app-view,.compare-bar{display:none!important}}
+
+.admin-login{max-width:420px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:1.6rem;box-shadow:0 10px 30px rgba(15,90,55,.08)}.al-icon{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--green-soft);color:var(--green);font-size:1.6rem}
+.account-card{flex-wrap:wrap}.account-card>div:nth-child(2){min-width:0;flex:1 1 140px;overflow-wrap:anywhere}
+@media(max-width:575.98px){.account-card>.dropdown,.account-card>.logout-btn{flex:1 1 auto}.account-card>.dropdown .btn{width:100%}}
