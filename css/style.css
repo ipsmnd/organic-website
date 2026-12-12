@@ -354,3 +354,46 @@ h1,h2,h3,h4,h5,h6{font-weight:700;letter-spacing:-.01em}
 .order-no{display:inline-block;background:var(--green-soft);color:var(--green-dark);font-weight:800;font-size:1.5rem;letter-spacing:.1em;padding:.4rem 1.2rem;border-radius:12px}
 @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
 @media(max-width:575.98px){.qv-visual{font-size:5.5rem;min-height:160px}}
+
+/* ---------- orders & bills ---------- */
+.user-chip{border:0;background:transparent;color:inherit}
+.user-chip:hover{color:var(--green)}
+.order-row{display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:14px;margin-bottom:.6rem;flex-wrap:wrap}
+.order-row .o-main{flex:1 1 150px;cursor:pointer}
+.order-row .o-total{min-width:70px;text-align:right}
+.status-pill{font-size:.7rem;font-weight:700;padding:.25rem .65rem;border-radius:999px;background:#eef2ef;color:#55645b;white-space:nowrap}
+.status-pill.s0{background:#fff1e6;color:#d65f00}.status-pill.s1{background:#e8f0ff;color:#2b5fd9}.status-pill.s2{background:#fff8d6;color:#946c00}.status-pill.s3{background:var(--green-soft);color:var(--green-dark)}
+.invoice{font-size:.88rem}
+.inv-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:2px solid var(--green);padding-bottom:.8rem;margin-bottom:1rem}
+.inv-brand{font-size:1.4rem;font-weight:800;color:var(--green-dark)}.inv-brand small{color:var(--orange);font-size:.65rem;letter-spacing:.14em;text-transform:uppercase}
+.inv-title{font-size:1.3rem;font-weight:800;color:var(--green)}
+.inv-muted{color:var(--muted);font-size:.76rem}.invoice .r{text-align:right}.invoice .c{text-align:center}
+.inv-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.15rem}
+.inv-cols{display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:1rem}.inv-cols>div{flex:1 1 150px}
+.inv-table{width:100%;border-collapse:collapse;margin-bottom:.8rem}
+.inv-table th{background:var(--green-soft);padding:.5rem;font-size:.74rem;text-align:left}.inv-table th.r{text-align:right}.inv-table th.c{text-align:center}
+.inv-table td{padding:.5rem;border-bottom:1px solid var(--line);vertical-align:top}
+.inv-totals{margin:0 0 1.2rem auto;max-width:320px}
+.inv-totals>div{display:flex;justify-content:space-between;padding:.15rem 0}.inv-totals dt,.inv-totals dd{margin:0;font-weight:500}
+.inv-totals .grand{border-top:2px solid var(--ink);margin-top:.3rem;padding-top:.4rem;font-size:1.05rem}.inv-totals .grand dt,.inv-totals .grand dd{font-weight:800}
+.inv-track{list-style:none;display:flex;justify-content:space-between;padding:0;margin:0 0 1rem;font-size:.7rem}
+.inv-track li{flex:1;text-align:center;color:#9aa6a0}.inv-track li span{display:block;width:14px;height:14px;border-radius:50%;background:#d7e0da;margin:0 auto .3rem}
+.inv-track li.done{color:var(--green-dark);font-weight:700}.inv-track li.done span{background:var(--green)}
+.info-body h6{font-weight:700;margin-top:1rem}.info-body p,.info-body li{font-size:.9rem;color:#55645b}
+@media(max-width:767.98px){.pop-tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:.4rem;scrollbar-width:none}.pop-tabs::-webkit-scrollbar{display:none}.pop-tabs button{white-space:nowrap}}
+@media print{
+  body>*:not(.modal.show){display:none!important}
+  .modal.show{position:static!important;display:block!important;overflow:visible!important}
+  .modal-backdrop{display:none!important}
+  .modal-dialog{margin:0!important;max-width:100%!important;height:auto!important}
+  .modal-content,.modal-body{border:0!important;overflow:visible!important;max-height:none!important}
+  .no-print{display:none!important}
+}
+
+/* ---------- profile photo ---------- */
+.avatar-img{object-fit:cover;object-position:center 30%;border:2px solid var(--green);background:#fff}
+.profile-card{display:flex;align-items:center;gap:.8rem;background:var(--green-soft);border-radius:16px;padding:.7rem .9rem;margin-bottom:1rem}
+.profile-card img,.account-card img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:center 30%;border:2px solid var(--green);flex:0 0 auto}
+.profile-card span b{display:block;font-size:.92rem}.profile-card small{color:var(--muted);font-size:.74rem}
+.account-card{display:flex;align-items:center;gap:.9rem;background:linear-gradient(120deg,var(--green-soft),#fff);border:1px solid var(--line);border-radius:16px;padding:.8rem 1rem;margin-bottom:1rem}
+.account-card img{width:64px;height:64px}
