@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leafora Organic – Choose delicacy, the best healthy way to life</title>
+  <meta name="description" content="Leafora Organic – fresh organic vegetables, fruits, meat, drinks and spices delivered to your door.">
+
+  <!-- Fonts, Bootstrap 5, Bootstrap Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Custom styles -->
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="site-header sticky-top" id="siteHeader">
+  <div class="container">
+    <div class="header-main">
+      <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-label="Open menu">
+        <i class="bi bi-list"></i>
+      </button>
+
+      <a class="brand" href="#home" aria-label="Leafora Organic home">
+        <span class="brand-mark"><i class="bi bi-flower1"></i></span>
+        <span class="brand-text">Leafora<small>Organic</small></span>
+      </a>
+
+      <div class="deliver d-none d-xl-flex">
+        <i class="bi bi-geo-alt-fill"></i>
+        <div><small>Deliver to</small><strong>Khulna, Bangladesh <i class="bi bi-chevron-down"></i></strong></div>
+      </div>
+
+      <form class="search-box d-none d-md-flex" id="searchForm" role="search">
+        <input type="search" id="searchInput" placeholder="What are you looking for?" aria-label="Search products">
+        <button type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+      </form>
+
+      <div class="header-actions">
+        <button class="icon-btn position-relative" type="button" id="wishBtn" data-bs-toggle="offcanvas" data-bs-target="#wishCanvas" aria-label="Wishlist">
+          <i class="bi bi-heart"></i><span class="count-badge" id="wishCount">0</span>
+        </button>
+        <button class="cart-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartCanvas" aria-label="Open cart">
+          <span class="position-relative"><i class="bi bi-bag"></i><span class="count-badge" id="cartCount">0</span></span>
+          <span class="d-none d-sm-block text-start"><small>My Cart</small><strong id="cartTotalTop">$0.00</strong></span>
+        </button>
+        <div class="user-chip d-none d-lg-flex"><span class="avatar">AR</span><span>Abdus Rahman</span></div>
+      </div>
+    </div>
+
+    <!-- mobile search row -->
+    <form class="search-box search-mobile d-md-none" id="searchFormMobile" role="search">
+      <input type="search" id="searchInputMobile" placeholder="What are you looking for?" aria-label="Search products">
+      <button type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+    </form>
+  </div>
+
+  <nav class="main-nav d-none d-lg-block">
+    <div class="container d-flex align-items-center justify-content-between">
+      <ul class="nav-list">
+        <li class="dropdown">
+          <a href="#categories" class="all-cats dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-grid-fill"></i> All Categories</a>
+          <ul class="dropdown-menu shadow border-0">
+            <li><a class="dropdown-item cat-link" data-cat="vegetables" href="#popular">🥦 Vegetables</a></li>
+            <li><a class="dropdown-item cat-link" data-cat="fruits" href="#popular">🍎 Fruits</a></li>
+            <li><a class="dropdown-item cat-link" data-cat="meat" href="#popular">🥩 Meat</a></li>
+            <li><a class="dropdown-item cat-link" data-cat="drinks" href="#popular">🧃 Drinks</a></li>
+          </ul>
+        </li>
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#best">Best Sells</a></li>
+        <li><a href="#promotions">Promotions</a></li>
+        <li><a href="#blogs">Blogs</a></li>
+        <li><a href="#footer">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+        <a href="tel:+03388000500" class="nav-phone"><i class="bi bi-telephone"></i> (033) 8800 05</a>
+        <a href="#promotions" class="btn btn-orange btn-sm"><i class="bi bi-gift"></i> Gift cards</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<!-- Mobile menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title brand-text" id="mobileMenuLabel">Leafora<small>Organic</small></h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <ul class="mobile-nav">
+      <li><a href="#home" data-bs-dismiss="offcanvas">Home</a></li>
+      <li><a href="#about" data-bs-dismiss="offcanvas">About</a></li>
+      <li><a href="#best" data-bs-dismiss="offcanvas">Best Sells</a></li>
+      <li><a href="#promotions" data-bs-dismiss="offcanvas">Promotions</a></li>
+      <li><a href="#blogs" data-bs-dismiss="offcanvas">Blogs</a></li>
+      <li><a href="#footer" data-bs-dismiss="offcanvas">Contact</a></li>
+    </ul>
+    <h6 class="mt-4 mb-2 text-muted text-uppercase small fw-bold">Categories</h6>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="chip cat-link" data-cat="vegetables" href="#popular" data-bs-dismiss="offcanvas">🥦 Vegetables</a>
+      <a class="chip cat-link" data-cat="fruits" href="#popular" data-bs-dismiss="offcanvas">🍎 Fruits</a>
+      <a class="chip cat-link" data-cat="meat" href="#popular" data-bs-dismiss="offcanvas">🥩 Meat</a>
+      <a class="chip cat-link" data-cat="drinks" href="#popular" data-bs-dismiss="offcanvas">🧃 Drinks</a>
+    </div>
+    <a href="tel:+03388000500" class="btn btn-orange w-100 mt-4"><i class="bi bi-telephone"></i> (033) 8800 05</a>
+  </div>
+</div>
+
+<!-- Cart drawer -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="cartCanvas" aria-labelledby="cartLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="cartLabel"><i class="bi bi-bag-check"></i> Your Cart</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+    <div class="free-ship" id="shipBox">
+      <small id="shipMsg"></small>
+      <div class="progress" role="progressbar" aria-label="Free delivery progress"><div class="progress-bar" id="shipBar" style="width:0"></div></div>
+    </div>
+    <ul class="cart-list" id="cartList"></ul>
+    <div class="cart-empty" id="cartEmpty"><span>🛒</span><p>Your cart is empty.<br>Add some fresh goodies!</p></div>
+    <div class="cart-footer mt-auto">
+      <form class="coupon" id="couponForm" novalidate>
+        <input type="text" id="couponInput" placeholder="Coupon code (try LEAF20)" aria-label="Coupon code" autocomplete="off">
+        <button type="submit">Apply</button>
+      </form>
+      <small id="couponMsg" class="d-block mb-2"></small>
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd id="tSub">$0.00</dd></div>
+        <div id="tDiscRow" class="text-success"><dt>Discount <span id="tDiscCode"></span></dt><dd id="tDisc">-$0.00</dd></div>
+        <div><dt>Delivery</dt><dd id="tShip">$0.00</dd></div>
+        <div class="grand"><dt>Total</dt><dd id="tTotal">$0.00</dd></div>
+      </dl>
+      <button class="btn btn-green w-100" id="checkoutBtn">Proceed to checkout</button>
+      <button class="btn btn-link text-muted w-100 mt-1" id="clearCartBtn">Clear cart</button>
+    </div>
+  </div>
+</div>
+
+<!-- Wishlist drawer -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="wishCanvas" aria-labelledby="wishLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="wishLabel"><i class="bi bi-heart-fill text-danger"></i> Wishlist</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <ul class="cart-list" id="wishList"></ul>
+    <div class="cart-empty" id="wishEmpty"><span>💚</span><p>Nothing saved yet.<br>Tap the heart on any product.</p></div>
+    <button class="btn btn-green w-100 mt-3" id="wishAddAll">Add all to cart</button>
+  </div>
+</div>
+
+<!-- Quick view modal -->
+<div class="modal fade" id="quickView" tabindex="-1" aria-labelledby="qvName" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 rounded-4 overflow-hidden">
+      <button type="button" class="btn-close qv-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="row g-0">
+        <div class="col-md-5 qv-visual"><span id="qvEmoji"></span></div>
+        <div class="col-md-7 p-4" id="qvBody" data-id="">
+          <small class="p-cat" id="qvCat"></small>
+          <h4 id="qvName" class="mb-1"></h4>
+          <div class="p-stars mb-2" id="qvStars"></div>
+          <div class="p-price fs-4" id="qvPrice"></div>
+          <p class="text-muted small" id="qvDesc"></p>
+          <ul class="qv-points"><li><i class="bi bi-patch-check"></i> Certified organic</li><li><i class="bi bi-truck"></i> Free delivery over $30</li><li><i class="bi bi-arrow-repeat"></i> 7-day freshness guarantee</li></ul>
+          <div class="d-flex align-items-center gap-3 mt-3 flex-wrap">
+            <div class="qty qty-lg"><button class="minus" aria-label="Decrease">−</button><input type="text" id="qvQty" value="1" readonly aria-label="Quantity"><button class="plus" aria-label="Increase">+</button></div>
+            <button class="btn btn-green flex-grow-1" id="qvAdd"><i class="bi bi-cart-plus"></i> Add to cart</button>
+            <button class="btn btn-outline-secondary rounded-circle qv-wish" id="qvWish" aria-label="Wishlist"><i class="bi bi-heart"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout modal -->
+<div class="modal fade" id="checkoutModal" tabindex="-1" aria-labelledby="coTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title" id="coTitle"><i class="bi bi-credit-card-2-front"></i> Checkout</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="coFormWrap" class="row g-4">
+          <form class="col-md-7 needs-validation" id="checkoutForm" novalidate>
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label" for="coName">Full name</label><input class="form-control" id="coName" required minlength="3"><div class="invalid-feedback">Please enter your full name.</div></div>
+              <div class="col-sm-6"><label class="form-label" for="coPhone">Phone</label><input class="form-control" id="coPhone" type="tel" required pattern="[0-9+\s\-]{7,15}"><div class="invalid-feedback">Enter a valid phone number.</div></div>
+              <div class="col-sm-6"><label class="form-label" for="coEmail">Email</label><input class="form-control" id="coEmail" type="email" required><div class="invalid-feedback">Enter a valid email.</div></div>
+              <div class="col-12"><label class="form-label" for="coAddr">Delivery address</label><textarea class="form-control" id="coAddr" rows="2" required minlength="8"></textarea><div class="invalid-feedback">Please add your full address.</div></div>
+              <div class="col-12">
+                <label class="form-label d-block">Payment</label>
+                <div class="pay-opts">
+                  <input type="radio" class="btn-check" name="pay" id="payCod" value="Cash on delivery" checked><label class="pay-opt" for="payCod"><i class="bi bi-cash-coin"></i> Cash on delivery</label>
+                  <input type="radio" class="btn-check" name="pay" id="payCard" value="Card"><label class="pay-opt" for="payCard"><i class="bi bi-credit-card"></i> Card</label>
+                  <input type="radio" class="btn-check" name="pay" id="payUpi" value="UPI"><label class="pay-opt" for="payUpi"><i class="bi bi-phone"></i> UPI</label>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-green w-100 mt-4" type="submit" id="placeOrder">Place order</button>
+            <small class="text-muted d-block mt-2">Demo checkout – no real payment is taken.</small>
+          </form>
+          <div class="col-md-5"><div class="co-summary"><h6>Order summary</h6><ul id="coItems"></ul><dl class="totals mb-0" id="coTotals"></dl></div></div>
+        </div>
+        <div id="orderDone" class="order-done d-none">
+          <span class="done-icon"><i class="bi bi-check-lg"></i></span>
+          <h4>Order placed!</h4>
+          <p class="mb-1">Thank you, <b id="doneName"></b>. Your order number is</p>
+          <div class="order-no" id="orderNo"></div>
+          <p class="text-muted small mt-2">Estimated delivery: <b id="doneEta"></b> · Paying by <b id="donePay"></b></p>
+          <button class="btn btn-green mt-2" data-bs-dismiss="modal">Continue shopping</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="home">
+
+<!-- ===================== HERO ===================== -->
+<section class="hero-section">
+  <div class="container position-relative">
+    <button class="slider-arrow arrow-left" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Previous slide"><i class="bi bi-chevron-left"></i></button>
+    <button class="slider-arrow arrow-right" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Next slide"><i class="bi bi-chevron-right"></i></button>
+
+    <div id="heroCarousel" class="carousel slide hero-card" data-bs-ride="carousel" data-bs-interval="5500">
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <div class="row align-items-center g-0 hero-slide">
+            <div class="col-md-6 hero-text">
+              <span class="eyebrow">We are delicacy</span>
+              <h1>Choose delicacy the best healthy way to life</h1>
+              <p class="lead-sm">Fresh, certified organic produce picked at dawn and delivered to your kitchen.</p>
+              <a href="#popular" class="btn btn-green btn-lg">Shop now <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="col-md-6">
+              <div class="hero-visual"><span class="blob"></span><span class="hero-emoji">🥗</span>
+                <span class="float f1">🍅</span><span class="float f2">🥬</span><span class="float f3">🥕</span><span class="float f4">🌿</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <div class="row align-items-center g-0 hero-slide">
+            <div class="col-md-6 hero-text">
+              <span class="eyebrow">Season’s best</span>
+              <h1>Juicy fruits straight from the orchard</h1>
+              <p class="lead-sm">Sweet, seasonal and spray-free. Fill your basket with colour.</p>
+              <a href="#best" class="btn btn-green btn-lg">Explore fruits <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="col-md-6">
+              <div class="hero-visual"><span class="blob"></span><span class="hero-emoji">🍎</span>
+                <span class="float f1">🍊</span><span class="float f2">🍓</span><span class="float f3">🍋</span><span class="float f4">🍃</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <div class="row align-items-center g-0 hero-slide">
+            <div class="col-md-6 hero-text">
+              <span class="eyebrow">Free home delivery</span>
+              <h1>Farm to table in under 24 hours</h1>
+              <p class="lead-sm">Order before noon and get your groceries delivered fresh the same day.</p>
+              <a href="#promotions" class="btn btn-green btn-lg">See offers <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="col-md-6">
+              <div class="hero-visual"><span class="blob"></span><span class="hero-emoji">🧺</span>
+                <span class="float f1">🥦</span><span class="float f2">🌽</span><span class="float f3">🍆</span><span class="float f4">🌱</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- feature strip -->
+    <div class="feature-strip">
+      <div class="feature"><i class="bi bi-tree"></i><div><strong>Product from organic farm</strong><small>100% certified</small></div></div>
+      <div class="feature"><i class="bi bi-truck"></i><div><strong>Free home delivery</strong><small>On orders over $30</small></div></div>
+      <div class="feature"><i class="bi bi-stars"></i><div><strong>Promotion of the week</strong><small>New deals every Monday</small></div></div>
+      <div class="feature"><i class="bi bi-percent"></i><div><strong>20% discount</strong><small>On all vegetables</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CATEGORIES ===================== -->
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title"><span>Browser Our Hottest</span> Categories</h2>
+      <div class="head-tools">
+        <a href="#popular" class="btn btn-green btn-sm cat-link" data-cat="all">See All <i class="bi bi-arrow-right"></i></a>
+        <button class="round-btn scroll-btn" data-target="#catTrack" data-dir="-1" aria-label="Scroll left"><i class="bi bi-chevron-left"></i></button>
+        <button class="round-btn scroll-btn" data-target="#catTrack" data-dir="1" aria-label="Scroll right"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+
+    <div class="h-track" id="catTrack">
+      <a href="#popular" class="cat-card cat-link" data-cat="drinks" style="--tint:#ffe3e3"><span class="cat-emoji">🧃</span><strong>Drinks</strong><small>24 items</small></a>
+      <a href="#popular" class="cat-card cat-link" data-cat="spices" style="--tint:#fff1d6"><span class="cat-emoji">🌶️</span><strong>Spices</strong><small>18 items</small></a>
+      <a href="#popular" class="cat-card cat-link" data-cat="vegetables" style="--tint:#dff5df"><span class="cat-emoji">🥦</span><strong>Vegetables</strong><small>56 items</small></a>
+      <a href="#popular" class="cat-card cat-link" data-cat="fruits" style="--tint:#ffe6ee"><span class="cat-emoji">🍓</span><strong>Fruits</strong><small>42 items</small></a>
+      <a href="#popular" class="cat-card cat-link" data-cat="nuts" style="--tint:#f3e6d6"><span class="cat-emoji">🥜</span><strong>Fresh Nuts</strong><small>15 items</small></a>
+      <a href="#popular" class="cat-card cat-link" data-cat="meat" style="--tint:#fde0dc"><span class="cat-emoji">🥩</span><strong>Meat</strong><small>20 items</small></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROMO BANNERS ===================== -->
+<section class="section pt-0" id="promotions">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-6 col-lg-4">
+        <a href="#popular" class="promo promo-green">
+          <div class="promo-text"><small class="tag">TO 20% OFF</small><h3>Freshness From Nature</h3><p>Enjoy the finest organic produce</p><span class="btn btn-light btn-sm">See All</span></div>
+          <span class="promo-emoji">🥗</span>
+        </a>
+      </div>
+      <div class="col-6 col-lg-4">
+        <a href="#popular" class="promo promo-green2">
+          <div class="promo-text"><small class="tag">TO 20% OFF</small><h3>Change Your Diet Plan</h3><p>Balanced meals, healthier you</p><span class="btn btn-light btn-sm">See All</span></div>
+          <span class="promo-emoji">🥑</span>
+        </a>
+      </div>
+      <div class="col-12 col-lg-4">
+        <a href="#popular" class="promo promo-orange">
+          <div class="promo-text"><small class="tag">NATURAL FRESH</small><h3>Vegetable 100% Organic</h3><p>Grown without chemicals</p><span class="btn btn-light btn-sm">Shop now</span></div>
+          <span class="promo-emoji">🧃</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BEST SELLING ===================== -->
+<section class="section pt-0" id="best">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Best Selling Products</h2>
+      <div class="head-tools">
+        <button class="round-btn scroll-btn" data-target="#bestTrack" data-dir="-1" aria-label="Scroll left"><i class="bi bi-chevron-left"></i></button>
+        <button class="round-btn scroll-btn dark" data-target="#bestTrack" data-dir="1" aria-label="Scroll right"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+    <div class="h-track products-track" id="bestTrack"></div>
+  </div>
+</section>
+
+<!-- ===================== ABOUT ===================== -->
+<section class="section about-section" id="about">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6">
+        <div class="about-visual">
+          <span class="bowl">🥗</span>
+          <span class="orbit o1">🍅</span><span class="orbit o2">🥕</span><span class="orbit o3">🥬</span><span class="orbit o4">🌽</span><span class="orbit o5">🫑</span>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <span class="eyebrow">About us</span>
+        <h2 class="about-title">We Believe In Working With Accredited Farmers</h2>
+        <p>Organic Foods and Café is a family-run company that uses organic, super-resistant and cattle-selling fresh organic and Hi-Q-stocked foods, suppliers, workshops, cosmetics, baby items and household cleaning products.</p>
+        <p>We have 6 shops in Dubai — on Sheikh Zayed Road and across the city, with new branches opening every year.</p>
+        <a href="#footer" class="btn btn-green mt-2">Learn More</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MOST POPULAR ===================== -->
+<section class="section" id="popular">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="section-title center">Most Popular Products</h2>
+      <ul class="pop-tabs" id="popTabs">
+        <li><button class="active" data-filter="all">All</button></li>
+        <li><button data-filter="vegetables">Vegetables</button></li>
+        <li><button data-filter="fruits">Fruits</button></li>
+        <li><button data-filter="meat">Meat</button></li>
+        <li><button data-filter="drinks">Drinks</button></li>
+        <li><button data-filter="spices">Spices</button></li>
+        <li><button data-filter="nuts">Nuts</button></li>
+      </ul>
+    </div>
+    <div class="grid-bar">
+      <small class="text-muted" id="resultCount"></small>
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-link text-muted d-none" id="clearSearch"><i class="bi bi-x-circle"></i> Clear search</button>
+        <select class="form-select form-select-sm sort-select" id="sortSelect" aria-label="Sort products">
+          <option value="default">Sort: Featured</option>
+          <option value="priceAsc">Price: low to high</option>
+          <option value="priceDesc">Price: high to low</option>
+          <option value="discount">Biggest discount</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3" id="popularGrid"></div>
+    <p class="text-center text-muted mt-4 d-none" id="noResults">No products found. Try another search.</p>
+  </div>
+</section>
+
+<!-- ===================== STATS ===================== -->
+<section class="stats-band" id="stats">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-lg-3"><div class="stat"><span class="stat-icon"><i class="bi bi-person-check"></i></span><div><strong class="counter" data-count="1800">0</strong><small>Satisfied clients</small></div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat"><span class="stat-icon"><i class="bi bi-basket3"></i></span><div><strong class="counter" data-count="362">0</strong><small>Active products</small></div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat"><span class="stat-icon"><i class="bi bi-grid"></i></span><div><strong class="counter" data-count="30">0</strong><small>Food categories</small></div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat"><span class="stat-icon"><i class="bi bi-award"></i></span><div><strong class="counter" data-count="1800">0</strong><small>Awards winning</small></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TESTIMONIALS ===================== -->
+<section class="section" id="reviews">
+  <div class="container">
+    <div class="text-center mb-4"><h2 class="section-title center">Why Customer Love Us ?</h2></div>
+    <div class="h-track testi-track" id="testiTrack">
+      <article class="testi-card">
+        <i class="bi bi-quote quote"></i>
+        <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+        <p>This shop is amazing with the most trusted vision. I can’t imagine how I ever lived without the app for my family’s groceries.</p>
+        <div class="who"><span class="avatar bg1">MS</span><div><strong>Michele Smith</strong><small>CEO &amp; Founder</small></div></div>
+      </article>
+      <article class="testi-card">
+        <i class="bi bi-quote quote"></i>
+        <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+        <p>Vegetables arrive genuinely fresh, and the delivery window was never skipped once. Highly recommended for busy people.</p>
+        <div class="who"><span class="avatar bg2">DA</span><div><strong>David Anderson</strong><small>CEO &amp; Founder</small></div></div>
+      </article>
+      <article class="testi-card">
+        <i class="bi bi-quote quote"></i>
+        <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i></div>
+        <p>I order the weekly basket for us and everyone notices the difference in taste. The fruit is simply better here.</p>
+        <div class="who"><span class="avatar bg3">MS</span><div><strong>Michele Smith</strong><small>CEO &amp; Founder</small></div></div>
+      </article>
+      <article class="testi-card">
+        <i class="bi bi-quote quote"></i>
+        <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+        <p>Great prices for certified organic produce, and the customer support answered within minutes when I had a question.</p>
+        <div class="who"><span class="avatar bg1">RK</span><div><strong>Rina Khan</strong><small>Home Chef</small></div></div>
+      </article>
+    </div>
+    <div class="dots" id="testiDots"></div>
+  </div>
+</section>
+
+<!-- ===================== APP DOWNLOAD ===================== -->
+<section class="app-band" id="app">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7 text-center text-lg-start">
+        <h2>Download Delicacy Mobile App</h2>
+        <p>Track your orders, receive exclusive deals and reorder favourites with a single tap. Your organic journey, right in your pocket.</p>
+        <div class="store-btns">
+          <a href="#" class="store-btn"><i class="bi bi-apple"></i><span><small>Download on the</small>App Store</span></a>
+          <a href="#" class="store-btn"><i class="bi bi-google-play"></i><span><small>Get it on</small>Google Play</span></a>
+        </div>
+      </div>
+      <div class="col-lg-5 text-center">
+        <div class="phone-mock"><div class="phone-screen"><span>🍅</span><span>🥑</span><span>🍊</span><span>🥕</span><b>Leafora</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BLOGS ===================== -->
+<section class="section" id="blogs">
+  <div class="container">
+    <div class="text-center mb-4"><h2 class="section-title center">Latest News &amp; Blogs</h2></div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <article class="blog-card">
+          <div class="blog-img" style="--g1:#ffd89b;--g2:#f8a35c"><span>🍛</span><em>Organic</em></div>
+          <div class="blog-body">
+            <small class="meta"><i class="bi bi-person"></i> Be Parvez <i class="bi bi-calendar3 ms-2"></i> Aug 01, 2025</small>
+            <h5>What You Should Know About Detox</h5>
+            <a href="#" class="read-more">Read More <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <article class="blog-card">
+          <div class="blog-img" style="--g1:#ffe0a3;--g2:#e98a4b"><span>🍗</span><em>Recipes</em></div>
+          <div class="blog-body">
+            <small class="meta"><i class="bi bi-person"></i> Be Parvez <i class="bi bi-calendar3 ms-2"></i> Aug 01, 2025</small>
+            <h5>Pizza With Chicken, Of Tomatoes And Basil</h5>
+            <a href="#" class="read-more">Read More <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <article class="blog-card">
+          <div class="blog-img" style="--g1:#c8e6a9;--g2:#6fbf73"><span>🥙</span><em>Health</em></div>
+          <div class="blog-body">
+            <small class="meta"><i class="bi bi-person"></i> Be Parvez <i class="bi bi-calendar3 ms-2"></i> Aug 01, 2025</small>
+            <h5>5 Reasons You Must Eat Organic Everyday</h5>
+            <a href="#" class="read-more">Read More <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BRANDS ===================== -->
+<section class="brands">
+  <div class="container">
+    <div class="brand-row">
+      <span><i class="bi bi-flower2"></i> GreenValley</span>
+      <span><i class="bi bi-tree-fill"></i> PureLeaf</span>
+      <span><i class="bi bi-sun"></i> SunFarm</span>
+      <span><i class="bi bi-droplet"></i> AquaFresh</span>
+      <span><i class="bi bi-brightness-high"></i> NatureBox</span>
+      <span><i class="bi bi-basket2"></i> AgriBest</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="site-footer" id="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6">
+        <a class="brand mb-3" href="#home"><span class="brand-mark"><i class="bi bi-flower1"></i></span><span class="brand-text">Leafora<small>Organic</small></span></a>
+        <p class="mb-2"><i class="bi bi-geo-alt"></i> Qwerlad, 18 East 50th Street, 4th Floor, New York, NY 10022</p>
+        <div class="socials">
+          <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+          <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2 col-md-3">
+        <h6>Useful Links</h6>
+        <ul class="f-links"><li><a href="#">Payment &amp; Tax</a></li><li><a href="#">Terms of Service</a></li><li><a href="#">My Account</a></li><li><a href="#">Return Policy</a></li><li><a href="#">Checkout</a></li></ul>
+      </div>
+      <div class="col-6 col-lg-2 col-md-3">
+        <h6>Categories</h6>
+        <ul class="f-links"><li><a href="#popular" class="cat-link" data-cat="fruits">Fruits &amp; Vegetables</a></li><li><a href="#popular" class="cat-link" data-cat="meat">Dairy Products</a></li><li><a href="#popular" class="cat-link" data-cat="all">Package Foods</a></li><li><a href="#popular" class="cat-link" data-cat="drinks">Beverage</a></li><li><a href="#popular" class="cat-link" data-cat="meat">Meat &amp; Fish</a></li></ul>
+      </div>
+      <div class="col-lg-4 col-md-12">
+        <h6>Newsletter</h6>
+        <p class="small">We now have 20% discount on all products on your first order.</p>
+        <form class="newsletter" id="newsletterForm" novalidate>
+          <input type="email" id="newsEmail" placeholder="Your email address" aria-label="Email address" required>
+          <button type="submit" aria-label="Subscribe"><i class="bi bi-send"></i></button>
+        </form>
+        <small class="text-danger d-none" id="newsError">Please enter a valid email address.</small>
+        <ul class="contact-list mt-3">
+          <li><i class="bi bi-telephone"></i> +1 (033) 8800 0500</li>
+          <li><i class="bi bi-envelope"></i> hello@leafora.com</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+      <span>© 2026 Delicacy. All rights reserved.</span>
+      <span class="d-flex gap-3 flex-wrap"><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a><a href="#">Community Policy</a></span>
+    </div>
+  </div>
+</footer>
+
+<button id="toTop" class="to-top" aria-label="Back to top"><i class="bi bi-arrow-up"></i></button>
+
+<!-- Toast -->
+<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3">
+  <div id="appToast" class="toast align-items-center text-bg-success border-0" role="status" aria-live="polite" aria-atomic="true">
+    <div class="d-flex"><div class="toast-body" id="toastMsg"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>
+  </div>
+</div>
+
+<!-- Scripts: jQuery, Bootstrap bundle, app -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
