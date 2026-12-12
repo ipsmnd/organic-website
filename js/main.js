@@ -1,140 +1,119 @@
 /* =========================================================
-   Leafora Organic – shop logic (jQuery + Bootstrap 5)
-   Cart · coupons · delivery rules · wishlist · quick view ·
-   sort/filter/search · validated checkout · order confirmation
+   Leafora – storefront UI (jQuery + Bootstrap 5)
+   Cards · filters · pagination · compare · recently viewed ·
+   cart · delivery check · wishlist · quick view · checkout + payment
+   Depends on js/store.js (window.LF)
    ========================================================= */
 $(function () {
   'use strict';
-
-  /* ---------- Config ---------- */
-  var FREE_SHIP_AT = 30;      // free delivery threshold ($)
-  var SHIP_FEE = 3.99;        // delivery fee below the threshold
-  var MAX_QTY = 20;
-  var COUPONS = {             // code -> percentage off
-    LEAF20: { pct: 0.20, label: '20% off' },
-    FRESH10: { pct: 0.10, label: '10% off' },
-    WELCOME5: { pct: 0.05, label: '5% off' }
-  };
-  var DESC = {
-    vegetables: 'Grown without synthetic pesticides and picked at peak ripeness. Rinse and enjoy raw, steamed or roasted.',
-    fruits: 'Naturally sweet and spray-free, harvested in season from partner orchards.',
-    meat: 'Ethically raised, hormone-free and chilled from farm to your door.',
-    drinks: 'Cold-pressed with no added sugar or preservatives. Shake well and serve chilled.',
-    spices: 'Sun-dried and stone-ground in small batches to keep every bit of aroma.',
-    dairy: 'Produced by pasture-fed animals and delivered chilled. Keep refrigerated.',
-    packaged: 'Minimally processed pantry staples with no artificial additives.',
-    fish: 'Responsibly caught and delivered on ice the same day.',
-    nuts: 'Fresh, lightly roasted and packed in resealable pouches to stay crunchy.'
-  };
-
-  /* ---------- Product data (swap emoji for <img> paths when ready) ---------- */
-  var PRODUCTS = [
-    { id: 1,  name: 'Farm fresh organic fruites 250g', cat: 'vegetables', emoji: '🍅', price: 7.99,  old: 9.99,  off: 20, best: true  },
-    { id: 2,  name: 'Farmfresh organic meat 1 kg',     cat: 'meat',       emoji: '🥩', price: 11.00, old: 13.50, off: 18, best: true  },
-    { id: 3,  name: 'Farm fresh organic home 500g',    cat: 'vegetables', emoji: '🍅', price: 10.00, old: 12.00, off: 15, best: true  },
-    { id: 4,  name: 'Full fresh organic orange 500g',  cat: 'fruits',     emoji: '🍊', price: 8.50,  old: 10.00, off: 15, best: true  },
-    { id: 5,  name: 'Fresh organic strawberry 250g',   cat: 'fruits',     emoji: '🍓', price: 6.49,  old: 7.99,  off: 19, best: true  },
-    { id: 6,  name: 'Organic carrots bunch 500g',      cat: 'vegetables', emoji: '🥕', price: 3.20,  old: 4.00,  off: 20, best: true  },
-    { id: 7,  name: 'Fresh organic garlic 250g',       cat: 'vegetables', emoji: '🧄', price: 7.99,  old: 9.50,  off: 16, best: true  },
-    { id: 8,  name: 'Farm fresh juice orange 1L',      cat: 'drinks',     emoji: '🧃', price: 5.99,  old: 7.20,  off: 17, best: true  },
-    { id: 9,  name: 'Organic mixed berries 300g',      cat: 'fruits',     emoji: '🫐', price: 9.25,  old: 11.00, off: 16, best: false },
-    { id: 10, name: 'Farm fresh free-range chicken',   cat: 'meat',       emoji: '🍗', price: 12.75, old: 15.00, off: 15, best: false },
-    { id: 11, name: 'Fresh avocado pack of 3',         cat: 'fruits',     emoji: '🥑', price: 6.80,  old: 8.00,  off: 15, best: false },
-    { id: 12, name: 'Cold pressed green juice 500ml',  cat: 'drinks',     emoji: '🥤', price: 4.99,  old: 6.00,  off: 17, best: false },
-    { id: 13, name: 'Organic broccoli crown 400g',     cat: 'vegetables', emoji: '🥦', price: 3.99,  old: 4.80,  off: 17, best: false },
-    { id: 14, name: 'Sweet organic corn 2 pcs',        cat: 'vegetables', emoji: '🌽', price: 2.99,  old: 3.50,  off: 14, best: false },
-    { id: 15, name: 'Fresh roasted almonds 250g',      cat: 'nuts',       emoji: '🥜', price: 8.90,  old: 10.50, off: 15, best: false },
-    { id: 16, name: 'Red chilli spice powder 100g',    cat: 'spices',     emoji: '🌶️', price: 2.50,  old: 3.00,  off: 17, best: false },
-    { id: 17, name: 'Organic turmeric powder 100g',    cat: 'spices',     emoji: '🧂', price: 3.10,  old: 3.80,  off: 18, best: false },
-    { id: 18, name: 'Raw cashew nuts 250g',            cat: 'nuts',       emoji: '🌰', price: 9.40,  old: 11.20, off: 16, best: false },
-    { id: 19, name: 'Fresh organic whole milk 1L',     cat: 'dairy',      emoji: '🥛', price: 2.60,  old: 3.10,  off: 16, best: false },
-    { id: 20, name: 'Free-range organic eggs 12 pcs',  cat: 'dairy',      emoji: '🥚', price: 4.20,  old: 5.00,  off: 16, best: false },
-    { id: 21, name: 'Aged organic cheddar 200g',       cat: 'dairy',      emoji: '🧀', price: 5.80,  old: 7.00,  off: 17, best: false },
-    { id: 22, name: 'Wild forest honey jar 500g',      cat: 'packaged',   emoji: '🍯', price: 9.99,  old: 12.00, off: 17, best: false },
-    { id: 23, name: 'Whole grain oats 750g',           cat: 'packaged',   emoji: '🥣', price: 3.60,  old: 4.30,  off: 16, best: false },
-    { id: 24, name: 'Multigrain bread loaf',           cat: 'packaged',   emoji: '🍞', price: 2.80,  old: 3.30,  off: 15, best: false },
-    { id: 25, name: 'Fresh river fish 500g',           cat: 'fish',       emoji: '🐟', price: 9.20,  old: 11.00, off: 16, best: false }
-  ];
-  var GROUPS = { produce: ['vegetables', 'fruits'], meat: ['meat', 'fish'] };  // filter groups
-  function inFilter(p) {
-    return state.filter === 'all' || (GROUPS[state.filter] || [state.filter]).indexOf(p.cat) > -1;
-  }
-
-  var state = { filter: 'all', query: '', sort: 'default', cart: [], wish: [], coupon: null };
-  var KEY = 'leafora_shop_v2';
-
-  /* ---------- helpers ---------- */
-  function money(n) { return '$' + n.toFixed(2); }
-  function byId(id) { return PRODUCTS.filter(function (p) { return p.id === id; })[0]; }
-  function esc(t) { return $('<div>').text(t).html(); }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ cart: state.cart, wish: state.wish, coupon: state.coupon })); } catch (e) { /* ignore */ }
-  }
-  function load() {
-    try {
-      var d = JSON.parse(localStorage.getItem(KEY)) || {};
-      state.cart = (d.cart || []).filter(function (c) { return byId(c.id) && c.qty > 0; });
-      state.wish = (d.wish || []).filter(byId);
-      state.coupon = COUPONS[d.coupon] ? d.coupon : null;
-    } catch (e) { /* ignore */ }
-  }
-  function toast(msg, kind) {
-    var $t = $('#appToast');
-    $t.removeClass('text-bg-success text-bg-danger text-bg-dark').addClass(kind || 'text-bg-success');
-    $('#toastMsg').text(msg);
-    bootstrap.Toast.getOrCreateInstance($t[0], { delay: 2200 }).show();
-  }
-  function stars() { return new Array(6).join('<i class="bi bi-star-fill"></i>'); }
-
-  /* ---------- totals (single source of truth) ---------- */
-  function totals() {
-    var count = 0, sub = 0;
-    state.cart.forEach(function (c) { var p = byId(c.id); count += c.qty; sub += c.qty * p.price; });
-    var pct = state.coupon ? COUPONS[state.coupon].pct : 0;
-    var disc = Math.round(sub * pct * 100) / 100;
-    var after = sub - disc;
-    var ship = (count === 0 || after >= FREE_SHIP_AT) ? 0 : SHIP_FEE;
-    return { count: count, sub: sub, disc: disc, after: after, ship: ship, total: after + ship };
-  }
+  var state = LF.state, money = LF.money, esc = LF.esc, toast = LF.toast;
+  var PER = 10;
+  var F = { cat: 'all', q: '', sort: 'default', min: '', max: '', rating: 0, stock: false, page: 1 };
+  var GROUPS = { produce: ['vegetables', 'fruits'], meat: ['meat', 'fish'] };
 
   /* ---------- product cards ---------- */
   function cardHtml(p) {
-    var w = state.wish.indexOf(p.id) > -1;
-    return '<div class="product-card" data-id="' + p.id + '">' +
-      '<span class="badge-off">-' + p.off + '%</span>' +
+    var r = LF.rating(p), w = state.wish.indexOf(p.id) > -1, cmp = state.compare.indexOf(p.id) > -1, out = p.stock <= 0, off = LF.off(p);
+    var action = out
+      ? '<a class="btn btn-sm btn-outline-success w-100 rounded-pill" href="#/product/' + p.id + '"><i class="bi bi-bell"></i> Notify me</a>'
+      : '<div class="qty"><button class="minus" aria-label="Decrease">−</button><input type="text" value="1" readonly aria-label="Quantity"><button class="plus" aria-label="Increase">+</button></div>' +
+        '<button class="add-btn" aria-label="Add to cart"><i class="bi bi-cart-plus"></i></button>';
+    return '<div class="product-card' + (out ? ' is-out' : '') + '" data-id="' + p.id + '">' +
+      (out ? '<span class="badge-off badge-out">Out of stock</span>' : (off ? '<span class="badge-off">-' + off + '%</span>' : '')) +
       '<button class="wish-btn' + (w ? ' active' : '') + '" aria-label="Toggle wishlist"><i class="bi ' + (w ? 'bi-heart-fill' : 'bi-heart') + '"></i></button>' +
-      '<div class="p-img qv-open" role="button" tabindex="0" aria-label="Quick view ' + esc(p.name) + '">' + p.emoji + '</div>' +
+      '<button class="cmp-btn' + (cmp ? ' active' : '') + '" aria-label="Compare" title="Compare"><i class="bi bi-arrow-left-right"></i></button>' +
+      '<div class="p-img qv-open" role="button" tabindex="0" aria-label="Quick view ' + esc(p.name) + '">' + LF.visual(p) + '</div>' +
       '<small class="p-cat">' + p.cat + '</small>' +
-      '<h6 class="p-name qv-open" role="button" tabindex="0">' + esc(p.name) + '</h6>' +
-      '<span class="p-stars">' + stars() + '</span>' +
-      '<div class="p-price">' + money(p.price) + '<del>' + money(p.old) + '</del></div>' +
-      '<div class="p-actions">' +
-        '<div class="qty"><button class="minus" aria-label="Decrease">−</button><input type="text" value="1" readonly aria-label="Quantity"><button class="plus" aria-label="Increase">+</button></div>' +
-        '<button class="add-btn" aria-label="Add to cart"><i class="bi bi-cart-plus"></i></button>' +
-      '</div></div>';
+      '<h6 class="p-name"><a href="#/product/' + p.id + '">' + esc(p.name) + '</a></h6>' +
+      '<div class="p-stars">' + LF.stars(r.avg) + ' <small class="text-muted">(' + r.count + ')</small></div>' +
+      (!out && p.stock <= 5 ? '<small class="low-stock">Only ' + p.stock + ' left</small>' : '') +
+      '<div class="p-price">' + money(p.price) + (p.old > p.price ? '<del>' + money(p.old) + '</del>' : '') + '</div>' +
+      '<div class="p-actions">' + action + '</div></div>';
   }
-  function renderBest() {
-    $('#bestTrack').html(PRODUCTS.filter(function (p) { return p.best; }).map(cardHtml).join(''));
+  LF.cardHtml = cardHtml;
+
+  function renderBest() { $('#bestTrack').html(LF.db.products.filter(function (p) { return p.best; }).map(cardHtml).join('')); }
+
+  /* ---------- filters + pagination ---------- */
+  function filtered() {
+    var q = F.q.toLowerCase(), min = parseFloat(F.min), max = parseFloat(F.max);
+    var list = LF.db.products.filter(function (p) {
+      if (F.cat !== 'all' && (GROUPS[F.cat] || [F.cat]).indexOf(p.cat) < 0) { return false; }
+      if (q && p.name.toLowerCase().indexOf(q) < 0 && p.cat.indexOf(q) < 0) { return false; }
+      if (!isNaN(min) && p.price < min) { return false; }
+      if (!isNaN(max) && p.price > max) { return false; }
+      if (F.rating && LF.rating(p).avg < F.rating) { return false; }
+      if (F.stock && p.stock <= 0) { return false; }
+      return true;
+    });
+    var s = {
+      priceAsc: function (a, b) { return a.price - b.price; }, priceDesc: function (a, b) { return b.price - a.price; },
+      discount: function (a, b) { return LF.off(b) - LF.off(a); }, name: function (a, b) { return a.name.localeCompare(b.name); },
+      rating: function (a, b) { return LF.rating(b).avg - LF.rating(a).avg; }
+    }[F.sort];
+    return s ? list.slice().sort(s) : list;
   }
   function renderPopular() {
-    var q = state.query.toLowerCase();
-    var list = PRODUCTS.filter(function (p) {
-      return inFilter(p) &&
-             (!q || p.name.toLowerCase().indexOf(q) > -1 || p.cat.indexOf(q) > -1);
-    });
-    var sorters = {
-      priceAsc: function (a, b) { return a.price - b.price; },
-      priceDesc: function (a, b) { return b.price - a.price; },
-      discount: function (a, b) { return b.off - a.off; },
-      name: function (a, b) { return a.name.localeCompare(b.name); }
-    };
-    if (sorters[state.sort]) { list = list.slice().sort(sorters[state.sort]); }
-    $('#popularGrid').html(list.map(function (p) { return '<div class="col">' + cardHtml(p) + '</div>'; }).join(''));
+    var list = filtered(), pages = Math.max(1, Math.ceil(list.length / PER));
+    F.page = Math.min(F.page, pages);
+    var slice = list.slice((F.page - 1) * PER, F.page * PER);
+    $('#popularGrid').html(slice.map(function (p) { return '<div class="col">' + cardHtml(p) + '</div>'; }).join(''));
     $('#noResults').toggleClass('d-none', list.length > 0);
-    $('#resultCount').text(list.length + ' product' + (list.length === 1 ? '' : 's') + (q ? ' for “' + state.query + '”' : ''));
-    $('#clearSearch').toggleClass('d-none', !q);
-    $('#popTabs button').removeClass('active').filter('[data-filter="' + state.filter + '"]').addClass('active');
+    $('#resultCount').text(list.length + ' product' + (list.length === 1 ? '' : 's') + (F.q ? ' for “' + F.q + '”' : ''));
+    $('#clearSearch').toggleClass('d-none', !F.q);
+    $('#popTabs button').removeClass('active').filter('[data-filter="' + F.cat + '"]').addClass('active');
+    var pg = '';
+    if (pages > 1) {
+      pg += '<button data-p="' + (F.page - 1) + '"' + (F.page === 1 ? ' disabled' : '') + ' aria-label="Previous"><i class="bi bi-chevron-left"></i></button>';
+      for (var i = 1; i <= pages; i++) { pg += '<button data-p="' + i + '"' + (i === F.page ? ' class="active"' : '') + '>' + i + '</button>'; }
+      pg += '<button data-p="' + (F.page + 1) + '"' + (F.page === pages ? ' disabled' : '') + ' aria-label="Next"><i class="bi bi-chevron-right"></i></button>';
+    }
+    $('#pager').html(pg);
+    var n = (F.min !== '' ? 1 : 0) + (F.max !== '' ? 1 : 0) + (F.rating ? 1 : 0) + (F.stock ? 1 : 0);
+    $('#filterToggle .fcount').text(n || '').toggle(n > 0);
   }
+  function applyFilters() { renderPopular(); refreshHearts(); updateCompare(); }
+  LF.applyFilters = applyFilters;
+  function goPopular() {
+    if (LF.inView && LF.inView()) { location.hash = '#popular'; return; }
+    $('html, body').animate({ scrollTop: $('#popular').offset().top - 120 }, 500);
+  }
+  LF.goPopular = goPopular;
+
+  $('#popTabs').on('click', 'button', function () { F.cat = $(this).data('filter'); F.page = 1; applyFilters(); });
+  $('#sortSelect').on('change', function () { F.sort = this.value; F.page = 1; applyFilters(); });
+  $('#clearSearch').on('click', function () { F.q = ''; $('#searchInput, #searchInputMobile').val(''); F.page = 1; applyFilters(); });
+  $('#fApply').on('click', function () {
+    F.min = $.trim($('#fMin').val()); F.max = $.trim($('#fMax').val()); F.rating = +$('#fRating').val(); F.stock = $('#fStock').is(':checked'); F.page = 1; applyFilters();
+  });
+  $('#fReset').on('click', function () {
+    F.min = F.max = ''; F.rating = 0; F.stock = false; F.page = 1;
+    $('#fMin, #fMax').val(''); $('#fRating').val('0'); $('#fStock').prop('checked', false); applyFilters();
+  });
+  $('#pager').on('click', 'button:not(:disabled)', function () { F.page = +$(this).data('p'); renderPopular(); refreshHearts(); updateCompare(); goPopular(); });
+  $(document).on('click', '.cat-link', function (e) {
+    e.preventDefault();
+    F.cat = $(this).data('cat') || 'all'; F.q = ''; F.page = 1; $('#searchInput, #searchInputMobile').val('');
+    applyFilters(); setTimeout(goPopular, 60);
+  });
+  $('#searchForm, #searchFormMobile').on('submit', function (e) {
+    e.preventDefault();
+    F.q = $.trim($(this).find('input').val()); F.cat = 'all'; F.page = 1; applyFilters(); goPopular();
+  });
+
+  /* ---------- recently viewed ---------- */
+  LF.addRecent = function (id) {
+    state.recent = [id].concat(state.recent.filter(function (x) { return x !== id; })).slice(0, 8); LF.saveState(); renderRecent();
+  };
+  function renderRecent() {
+    var items = state.recent.map(LF.prod).filter(Boolean);
+    $('#recentSection').toggle(items.length > 0);
+    $('#recentTrack').html(items.map(cardHtml).join(''));
+  }
+  LF.renderRecent = renderRecent;
+  $('#clearRecent').on('click', function () { state.recent = []; LF.saveState(); renderRecent(); });
+
+  /* ---------- wishlist ---------- */
   function refreshHearts() {
     $('.product-card').each(function () {
       var on = state.wish.indexOf(+$(this).data('id')) > -1;
@@ -143,205 +122,274 @@ $(function () {
     $('#wishCount').text(state.wish.length).toggle(state.wish.length > 0);
     var qid = +$('#qvBody').attr('data-id');
     if (qid) { $('#qvWish i').attr('class', 'bi ' + (state.wish.indexOf(qid) > -1 ? 'bi-heart-fill text-danger' : 'bi-heart')); }
+    $('.pv-wish i').attr('class', 'bi ' + (state.wish.indexOf(+$('.pv-wish').data('id')) > -1 ? 'bi-heart-fill text-danger' : 'bi-heart'));
   }
-
-  /* ---------- cart ---------- */
-  function lineHtml(p, right) {
-    return '<span class="ci-emoji">' + p.emoji + '</span>' +
-      '<div class="ci-info"><strong>' + esc(p.name) + '</strong>' + right + '</div>';
-  }
-  function renderCart() {
-    var t = totals();
-    $('#cartList').html(state.cart.map(function (c) {
-      var p = byId(c.id);
-      return '<li class="cart-item" data-id="' + p.id + '">' + lineHtml(p,
-        '<small>' + money(p.price) + ' each</small>' +
-        '<div class="d-flex align-items-center gap-2 mt-1"><div class="qty qty-sm"><button class="ci-minus" aria-label="Decrease">−</button><input type="text" value="' + c.qty + '" readonly><button class="ci-plus" aria-label="Increase">+</button></div>' +
-        '<b class="ms-auto">' + money(c.qty * p.price) + '</b></div>') +
-        '<button class="ci-remove" aria-label="Remove"><i class="bi bi-trash3"></i></button></li>';
-    }).join(''));
-
-    $('#cartEmpty').toggle(t.count === 0);
-    $('.cart-footer, #shipBox').toggle(t.count > 0);
-    $('#cartCount').text(t.count).toggle(t.count > 0);
-    $('#cartTotalTop').text(money(t.total));
-
-    // free-delivery progress
-    var left = FREE_SHIP_AT - t.after;
-    $('#shipMsg').html(left > 0 ? 'Add <b>' + money(left) + '</b> more for <b>free delivery</b>' : '🎉 You’ve unlocked <b>free delivery</b>');
-    $('#shipBar').css('width', Math.min(100, (t.after / FREE_SHIP_AT) * 100) + '%').toggleClass('bg-success', left <= 0);
-
-    // totals
-    $('#tSub').text(money(t.sub));
-    $('#tDiscRow').toggle(t.disc > 0);
-    $('#tDiscCode').text(state.coupon ? '(' + state.coupon + ')' : '');
-    $('#tDisc').text('-' + money(t.disc));
-    $('#tShip').text(t.ship === 0 ? 'Free' : money(t.ship));
-    $('#tTotal').text(money(t.total));
-    if (state.coupon) { $('#couponMsg').attr('class', 'd-block mb-2 text-success').text('✓ ' + state.coupon + ' applied – ' + COUPONS[state.coupon].label); }
-  }
-  function setQty(id, qty) {
-    var c = state.cart.filter(function (x) { return x.id === id; })[0];
-    if (!c) { return; }
-    c.qty = Math.max(0, Math.min(MAX_QTY, qty));
-    if (c.qty === 0) { state.cart = state.cart.filter(function (x) { return x.id !== id; }); }
-    save(); renderCart();
-  }
-  function addToCart(id, qty) {
-    var c = state.cart.filter(function (x) { return x.id === id; })[0];
-    if (c) { c.qty = Math.min(MAX_QTY, c.qty + qty); } else { state.cart.push({ id: id, qty: Math.min(MAX_QTY, qty) }); }
-    save(); renderCart();
-  }
-
-  // quantity steppers on product cards & quick view
-  $(document).on('click', '.qty .plus, .qty .minus', function () {
-    var $in = $(this).siblings('input');
-    var v = parseInt($in.val(), 10) || 1;
-    $in.val($(this).hasClass('plus') ? Math.min(v + 1, MAX_QTY) : Math.max(v - 1, 1));
-  });
-  $(document).on('click', '.add-btn', function () {
-    var $card = $(this).closest('.product-card');
-    var id = +$card.data('id'), qty = parseInt($card.find('.qty input').val(), 10) || 1;
-    addToCart(id, qty);
-    $card.find('.qty input').val(1);
-    toast(qty + ' × ' + byId(id).name + ' added to cart');
-  });
-  // quantity steppers in the cart drawer
-  $(document).on('click', '.ci-plus, .ci-minus', function () {
-    var id = +$(this).closest('.cart-item').data('id');
-    var c = state.cart.filter(function (x) { return x.id === id; })[0];
-    setQty(id, c.qty + ($(this).hasClass('ci-plus') ? 1 : -1));
-  });
-  $(document).on('click', '.ci-remove', function () { setQty(+$(this).closest('.cart-item').data('id'), 0); });
-  $('#clearCartBtn').on('click', function () { state.cart = []; state.coupon = null; $('#couponMsg').text(''); save(); renderCart(); });
-
-  /* ---------- coupons ---------- */
-  $('#couponForm').on('submit', function (e) {
-    e.preventDefault();
-    var code = $.trim($('#couponInput').val()).toUpperCase();
-    if (!code) { return; }
-    if (COUPONS[code]) { state.coupon = code; save(); renderCart(); $('#couponInput').val(''); toast('Coupon ' + code + ' applied'); }
-    else { $('#couponMsg').attr('class', 'd-block mb-2 text-danger').text('✗ That coupon code isn’t valid.'); }
-  });
-
-  /* ---------- wishlist ---------- */
+  LF.refreshHearts = refreshHearts;
   function renderWishList() {
-    $('#wishList').html(state.wish.map(function (id) {
-      var p = byId(id);
-      return '<li class="cart-item" data-id="' + p.id + '">' + lineHtml(p,
-        '<small>' + p.cat + ' · <b>' + money(p.price) + '</b></small>' +
-        '<button class="btn btn-sm btn-green mt-1 wl-add"><i class="bi bi-cart-plus"></i> Add to cart</button>') +
-        '<button class="ci-remove wl-remove" aria-label="Remove"><i class="bi bi-x-lg"></i></button></li>';
+    $('#wishList').html(state.wish.map(LF.prod).filter(Boolean).map(function (p) {
+      return '<li class="cart-item" data-id="' + p.id + '"><span class="ci-emoji">' + LF.visual(p) + '</span><div class="ci-info"><strong>' + esc(p.name) + '</strong><small>' + p.cat + ' · <b>' + money(p.price) + '</b></small>' +
+        (p.stock > 0 ? '<button class="btn btn-sm btn-green mt-1 wl-add"><i class="bi bi-cart-plus"></i> Add to cart</button>' : '<small class="text-danger d-block">Out of stock</small>') +
+        '</div><button class="ci-remove wl-remove" aria-label="Remove"><i class="bi bi-x-lg"></i></button></li>';
     }).join(''));
-    $('#wishEmpty').toggle(state.wish.length === 0);
-    $('#wishAddAll').toggle(state.wish.length > 0);
+    $('#wishEmpty').toggle(state.wish.length === 0); $('#wishAddAll').toggle(state.wish.length > 0);
   }
   function toggleWish(id) {
     var i = state.wish.indexOf(id);
-    if (i > -1) { state.wish.splice(i, 1); toast('Removed from wishlist', 'text-bg-dark'); }
-    else { state.wish.push(id); toast('Saved to wishlist'); }
-    save(); refreshHearts(); renderWishList();
+    if (i > -1) { state.wish.splice(i, 1); toast('Removed from wishlist', 'text-bg-dark'); } else { state.wish.push(id); toast('Saved to wishlist'); }
+    LF.saveState(); refreshHearts(); renderWishList();
   }
+  LF.toggleWish = toggleWish;
   $(document).on('click', '.wish-btn', function () { toggleWish(+$(this).closest('.product-card').data('id')); });
-  $(document).on('click', '.wl-remove', function (e) { e.stopPropagation(); toggleWish(+$(this).closest('.cart-item').data('id')); });
-  $(document).on('click', '.wl-add', function () {
-    var id = +$(this).closest('.cart-item').data('id');
-    addToCart(id, 1); toast(byId(id).name + ' added to cart');
+  $(document).on('click', '.pv-wish', function () { toggleWish(+$(this).data('id')); });
+  $(document).on('click', '.wl-remove', function () { toggleWish(+$(this).closest('.cart-item').data('id')); });
+  $(document).on('click', '.wl-add', function () { addToCart(+$(this).closest('.cart-item').data('id'), 1, 0); });
+  $('#wishAddAll').on('click', function () { state.wish.forEach(function (id) { if (LF.prod(id).stock > 0) { addToCart(id, 1, 0, true); } }); toast('Wishlist items added to cart'); });
+
+  /* ---------- compare ---------- */
+  function updateCompare() {
+    $('#compareCount').text(state.compare.length); $('#compareBar').toggleClass('show', state.compare.length > 0);
+    $('.product-card').each(function () { $(this).find('.cmp-btn').toggleClass('active', state.compare.indexOf(+$(this).data('id')) > -1); });
+  }
+  LF.updateCompare = updateCompare;
+  $(document).on('click', '.cmp-btn', function () {
+    var id = +$(this).closest('.product-card').data('id'), i = state.compare.indexOf(id);
+    if (i > -1) { state.compare.splice(i, 1); }
+    else if (state.compare.length >= 3) { return toast('You can compare up to 3 products', 'text-bg-dark'); }
+    else { state.compare.push(id); }
+    LF.saveState(); updateCompare();
   });
-  $('#wishAddAll').on('click', function () {
-    state.wish.forEach(function (id) { addToCart(id, 1); });
-    toast(state.wish.length + ' item(s) added to cart');
+  $('#compareClear').on('click', function () { state.compare = []; LF.saveState(); updateCompare(); });
+  $('#compareOpen').on('click', function () {
+    var items = state.compare.map(LF.prod).filter(Boolean);
+    if (items.length < 2) { return toast('Pick at least 2 products to compare', 'text-bg-dark'); }
+    var row = function (label, fn) { return '<tr><th>' + label + '</th>' + items.map(function (p) { return '<td>' + fn(p) + '</td>'; }).join('') + '</tr>'; };
+    $('#compareBody').html('<table class="table cmp-table align-middle"><tbody>' +
+      row('', function (p) { return '<div class="cmp-img">' + LF.visual(p) + '</div><a href="#/product/' + p.id + '" data-bs-dismiss="modal"><b>' + esc(p.name) + '</b></a>'; }) +
+      row('Price', function (p) { return '<b class="text-success">' + money(p.price) + '</b>' + (p.old > p.price ? ' <del class="text-muted small">' + money(p.old) + '</del>' : ''); }) +
+      row('Rating', function (p) { var r = LF.rating(p); return '<span class="p-stars">' + LF.stars(r.avg) + '</span> ' + r.avg.toFixed(1); }) +
+      row('Category', function (p) { return p.cat; }) +
+      row('Availability', function (p) { return p.stock > 0 ? '<span class="text-success">In stock (' + p.stock + ')</span>' : '<span class="text-danger">Out of stock</span>'; }) +
+      row('Details', function (p) { return '<small>' + esc(LF.desc(p)) + '</small>'; }) +
+      row('', function (p) { return p.stock > 0 ? '<button class="btn btn-sm btn-green cmp-add" data-id="' + p.id + '">Add to cart</button>' : '<a class="btn btn-sm btn-outline-success" href="#/product/' + p.id + '" data-bs-dismiss="modal">Notify me</a>'; }) +
+      '</tbody></table>');
+    bootstrap.Modal.getOrCreateInstance('#compareModal').show();
+  });
+  $(document).on('click', '.cmp-add', function () { addToCart(+$(this).data('id'), 1, 0); });
+
+  /* ---------- cart ---------- */
+  function addToCart(id, qty, v, quiet) {
+    var p = LF.prod(id); v = v || 0;
+    if (!p || p.stock <= 0) { toast('Sorry, this item is out of stock', 'text-bg-danger'); return false; }
+    var u = LF.VARIANTS[v].u, room = Math.floor(LF.available(id) / u);
+    if (room < 1) { toast('You already have all available stock in your cart', 'text-bg-dark'); return false; }
+    qty = Math.min(qty, room, LF.MAX_QTY);
+    var c = state.cart.filter(function (x) { return x.id === id && (x.v || 0) === v; })[0];
+    if (c) { c.qty = Math.min(LF.MAX_QTY, c.qty + qty); } else { state.cart.push({ id: id, qty: qty, v: v }); }
+    LF.saveState(); renderCart();
+    if (!quiet) { toast(qty + ' × ' + p.name + (v ? ' (' + LF.VARIANTS[v].k + ')' : '') + ' added to cart'); }
+    return true;
+  }
+  LF.addToCart = addToCart;
+  function renderCart() {
+    var t = LF.totals(), z = LF.zone();
+    $('#cartList').html(state.cart.map(function (c, i) {
+      var p = LF.prod(c.id); if (!p) { return ''; }
+      return '<li class="cart-item" data-i="' + i + '"><span class="ci-emoji">' + LF.visual(p) + '</span><div class="ci-info"><strong><a href="#/product/' + p.id + '" data-bs-dismiss="offcanvas">' + esc(p.name) + '</a></strong>' +
+        '<small>' + (c.v ? LF.VARIANTS[c.v].k + ' · ' : '') + money(LF.unit(p, c.v)) + ' each</small>' +
+        '<div class="d-flex align-items-center gap-2 mt-1"><div class="qty qty-sm"><button class="ci-minus" aria-label="Decrease">−</button><input type="text" value="' + c.qty + '" readonly><button class="ci-plus" aria-label="Increase">+</button></div>' +
+        '<b class="ms-auto">' + money(c.qty * LF.unit(p, c.v)) + '</b></div></div><button class="ci-remove" aria-label="Remove"><i class="bi bi-trash3"></i></button></li>';
+    }).join(''));
+    $('#cartEmpty').toggle(t.count === 0); $('.cart-footer, #shipBox').toggle(t.count > 0);
+    $('#cartCount').text(t.count).toggle(t.count > 0); $('#cartTotalTop').text(money(t.total));
+    var left = t.free - t.after;
+    $('#shipMsg').html(left > 0 ? 'Add <b>' + money(left) + '</b> more for <b>free delivery</b>' + (z ? ' to ' + esc(z.name) : '') : '🎉 You’ve unlocked <b>free delivery</b>');
+    $('#shipBar').css('width', Math.min(100, (t.after / t.free) * 100) + '%').toggleClass('bg-success', left <= 0);
+    $('#tSub').text(money(t.sub)); $('#tDiscRow').toggle(t.disc > 0); $('#tDiscCode').text(t.coupon ? '(' + t.coupon + ')' : ''); $('#tDisc').text('-' + money(t.disc));
+    $('#tShip').text(t.ship === 0 ? 'Free' : money(t.ship)); $('#tTotal').text(money(t.total));
+    var cp = state.coupon && LF.db.coupons[state.coupon];
+    if (cp && t.coupon) { $('#couponMsg').attr('class', 'd-block mb-2 text-success').text('✓ ' + state.coupon + ' applied – ' + cp.label); }
+    else if (cp && t.couponBelowMin) { $('#couponMsg').attr('class', 'd-block mb-2 text-warning').text(state.coupon + ' needs a minimum order of ' + money(cp.min)); }
+    else if (state.coupon) { state.coupon = null; LF.saveState(); }
+    if (state.pin && !$('#pinInput').is(':focus')) { $('#pinInput').val(state.pin); }
+    $('#pinMsg').attr('class', 'd-block mb-2 ' + (z ? 'text-success' : 'text-muted')).text(z ? '✓ ' + z.name + ': delivery ' + money(z.fee) + ', free over ' + money(z.freeOver) + ' · ' + etaText(z) : 'Enter your pincode to see the exact delivery fee.');
+  }
+  LF.renderCart = renderCart;
+  function etaText(z) { return z.eta === 0 ? 'same-day delivery' : z.eta === 1 ? 'next-day delivery' : 'delivery in ' + z.eta + ' days'; }
+  LF.etaText = etaText;
+  function setLine(i, qty) {
+    var c = state.cart[i]; if (!c) { return; }
+    var p = LF.prod(c.id), u = LF.VARIANTS[c.v || 0].u, others = LF.inCart(c.id) - c.qty * u, max = Math.max(0, Math.floor((p.stock - others) / u));
+    if (qty > max) { toast('Only ' + p.stock + ' in stock', 'text-bg-dark'); qty = max; }
+    c.qty = Math.min(LF.MAX_QTY, qty);
+    if (c.qty <= 0) { state.cart.splice(i, 1); }
+    LF.saveState(); renderCart();
+  }
+  $(document).on('click', '.qty .plus, .qty .minus', function () {
+    var $in = $(this).siblings('input'), v = parseInt($in.val(), 10) || 1;
+    var max = Math.min(LF.MAX_QTY, +$(this).closest('.qty').data('max') || LF.MAX_QTY);
+    $in.val($(this).hasClass('plus') ? Math.min(v + 1, max) : Math.max(v - 1, 1));
+  });
+  $(document).on('click', '.add-btn', function () {
+    var $c = $(this).closest('.product-card'), qty = parseInt($c.find('.qty input').val(), 10) || 1;
+    if (addToCart(+$c.data('id'), qty, 0)) { $c.find('.qty input').val(1); }
+  });
+  $(document).on('click', '.ci-plus, .ci-minus', function () {
+    var i = +$(this).closest('.cart-item').data('i');
+    setLine(i, state.cart[i].qty + ($(this).hasClass('ci-plus') ? 1 : -1));
+  });
+  $(document).on('click', '.cart-item .ci-remove:not(.wl-remove)', function () { setLine(+$(this).closest('.cart-item').data('i'), 0); });
+  $('#clearCartBtn').on('click', function () { state.cart = []; state.coupon = null; $('#couponMsg').text(''); LF.saveState(); renderCart(); });
+  $('#couponForm').on('submit', function (e) {
+    e.preventDefault();
+    var code = $.trim($('#couponInput').val()).toUpperCase(); if (!code) { return; }
+    var cp = LF.db.coupons[code];
+    if (!cp || !cp.active) { return $('#couponMsg').attr('class', 'd-block mb-2 text-danger').text('✗ That coupon code isn’t valid.'); }
+    state.coupon = code; LF.saveState(); renderCart(); $('#couponInput').val('');
+    if (!LF.totals().coupon) { return; }
+    toast('Coupon ' + code + ' applied');
+  });
+  $('#pinForm').on('submit', function (e) {
+    e.preventDefault();
+    var pin = $.trim($('#pinInput').val());
+    if (pin.length < 4) { return $('#pinMsg').attr('class', 'd-block mb-2 text-danger').text('Enter a valid pincode (at least 4 digits).'); }
+    var z = LF.setPin(pin); renderCart();
+    if (!z) { $('#pinMsg').attr('class', 'd-block mb-2 text-danger').text('✗ Sorry, we don’t deliver to ' + pin + ' yet.'); }
   });
 
   /* ---------- quick view ---------- */
   var qvModal = bootstrap.Modal.getOrCreateInstance('#quickView');
-  function openQuickView(id) {
-    var p = byId(id); if (!p) { return; }
-    $('#qvBody').attr('data-id', id);
-    $('#qvEmoji').text(p.emoji);
-    $('#qvCat').text(p.cat);
-    $('#qvName').text(p.name);
-    $('#qvStars').html(stars());
-    $('#qvPrice').html(money(p.price) + ' <del class="text-muted fs-6 fw-normal">' + money(p.old) + '</del> <span class="badge bg-warning text-dark fs-6 align-middle">-' + p.off + '%</span>');
-    $('#qvDesc').text(DESC[p.cat] || '');
-    $('#qvQty').val(1);
-    refreshHearts();
-    qvModal.show();
-  }
   $(document).on('click keydown', '.qv-open', function (e) {
     if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') { return; }
     e.preventDefault();
-    openQuickView(+$(this).closest('.product-card').data('id'));
+    var p = LF.prod($(this).closest('.product-card').data('id')); if (!p) { return; }
+    var r = LF.rating(p);
+    $('#qvBody').attr('data-id', p.id); $('#qvEmoji').html(LF.visual(p)); $('#qvCat').text(p.cat); $('#qvName').text(p.name);
+    $('#qvStars').html(LF.stars(r.avg) + ' <small class="text-muted">' + r.avg.toFixed(1) + ' (' + r.count + ')</small>');
+    $('#qvPrice').html(money(p.price) + (p.old > p.price ? ' <del class="text-muted fs-6 fw-normal">' + money(p.old) + '</del> <span class="badge bg-warning text-dark fs-6 align-middle">-' + LF.off(p) + '%</span>' : ''));
+    $('#qvDesc').text(LF.desc(p)); $('#qvQty').val(1);
+    $('#qvStock').html(p.stock > 0 ? (p.stock <= 5 ? '<span class="text-danger">Only ' + p.stock + ' left</span>' : '<span class="text-success">In stock</span>') : '<span class="text-danger">Out of stock</span>');
+    $('#qvAdd').prop('disabled', p.stock <= 0); $('#qvFull').attr('href', '#/product/' + p.id);
+    refreshHearts(); qvModal.show();
   });
   $('#qvAdd').on('click', function () {
-    var id = +$('#qvBody').attr('data-id'), qty = parseInt($('#qvQty').val(), 10) || 1;
-    addToCart(id, qty); toast(qty + ' × ' + byId(id).name + ' added to cart'); qvModal.hide();
+    if (addToCart(+$('#qvBody').attr('data-id'), parseInt($('#qvQty').val(), 10) || 1, 0)) { qvModal.hide(); }
   });
   $('#qvWish').on('click', function () { toggleWish(+$('#qvBody').attr('data-id')); });
-
-  /* ---------- filter / sort / search ---------- */
-  function goToPopular() { $('html, body').animate({ scrollTop: $('#popular').offset().top - 120 }, 500); }
-  function applyFilters() { renderPopular(); refreshHearts(); }
-
-  $('#popTabs').on('click', 'button', function () { state.filter = $(this).data('filter'); applyFilters(); });
-  $('#sortSelect').on('change', function () { state.sort = this.value; applyFilters(); });
-  $('#clearSearch').on('click', function () { state.query = ''; $('#searchInput, #searchInputMobile').val(''); applyFilters(); });
-  $(document).on('click', '.cat-link', function (e) {
-    e.preventDefault();
-    state.filter = $(this).data('cat') || 'all'; state.query = '';
-    $('#searchInput, #searchInputMobile').val('');
-    applyFilters(); setTimeout(goToPopular, 60);
-  });
-  $('#searchForm, #searchFormMobile').on('submit', function (e) {
-    e.preventDefault();
-    state.query = $.trim($(this).find('input').val()); state.filter = 'all';
-    applyFilters(); goToPopular();
-  });
+  $('#qvFull').on('click', function () { qvModal.hide(); });
 
   /* ---------- checkout ---------- */
-  var coModal = bootstrap.Modal.getOrCreateInstance('#checkoutModal');
-  var lastOrderNo = '';
-  function renderCheckoutSummary() {
-    var t = totals();
-    $('#coItems').html(state.cart.map(function (c) {
-      var p = byId(c.id);
-      return '<li><span>' + p.emoji + ' ' + esc(p.name) + ' <small class="text-muted">× ' + c.qty + '</small></span><b>' + money(c.qty * p.price) + '</b></li>';
-    }).join(''));
-    $('#coTotals').html(
-      '<div><dt>Subtotal</dt><dd>' + money(t.sub) + '</dd></div>' +
-      (t.disc > 0 ? '<div class="text-success"><dt>Discount</dt><dd>-' + money(t.disc) + '</dd></div>' : '') +
-      '<div><dt>Delivery</dt><dd>' + (t.ship ? money(t.ship) : 'Free') + '</dd></div>' +
-      '<div class="grand"><dt>Total</dt><dd>' + money(t.total) + '</dd></div>');
+  var coModal = bootstrap.Modal.getOrCreateInstance('#checkoutModal'), lastOrderNo = '';
+  function luhn(num) {
+    var s = 0, alt = false;
+    for (var i = num.length - 1; i >= 0; i--) { var n = +num.charAt(i); if (alt) { n *= 2; if (n > 9) { n -= 9; } } s += n; alt = !alt; }
+    return s % 10 === 0;
   }
+  function renderCheckoutSummary() {
+    var t = LF.totals();
+    $('#coItems').html(state.cart.map(function (c) {
+      var p = LF.prod(c.id);
+      return '<li><span>' + p.emoji + ' ' + esc(p.name) + (c.v ? ' <small>(' + LF.VARIANTS[c.v].k + ')</small>' : '') + ' <small class="text-muted">× ' + c.qty + '</small></span><b>' + money(c.qty * LF.unit(p, c.v)) + '</b></li>';
+    }).join(''));
+    $('#coTotals').html('<div><dt>Subtotal</dt><dd>' + money(t.sub) + '</dd></div>' +
+      (t.disc > 0 ? '<div class="text-success"><dt>Discount</dt><dd>-' + money(t.disc) + '</dd></div>' : '') +
+      '<div><dt>Delivery</dt><dd>' + (t.ship ? money(t.ship) : 'Free') + '</dd></div><div class="grand"><dt>Total</dt><dd>' + money(t.total) + '</dd></div>');
+  }
+  function updateCoZone() {
+    var pin = $.trim($('#coPin').val()), $m = $('#coZoneMsg'), $d = $('#coDate'), z = pin.length >= 4 ? LF.setPin(pin) : null;
+    if (!z) {
+      $d.html('<option value="">Enter pincode first</option>').prop('disabled', true);
+      $m.attr('class', pin.length >= 4 ? 'text-danger' : 'text-muted').text(pin.length >= 4 ? '✗ Sorry, we don’t deliver to this pincode yet.' : 'We’ll check delivery availability and fee.');
+      $('#coPin')[0].setCustomValidity(pin.length >= 4 ? 'Not serviceable' : 'Required');
+    } else {
+      $('#coPin')[0].setCustomValidity('');
+      $m.attr('class', 'text-success').text('✓ ' + z.name + ' · fee ' + money(z.fee) + ' (free over ' + money(z.freeOver) + ') · ' + etaText(z));
+      var cur = $d.val();
+      $d.prop('disabled', false).html([0, 1, 2].map(function (i) { var l = LF.dayLabel(LF.etaDate(z, i)); return '<option value="' + l + '">' + l + '</option>'; }).join(''));
+      if (cur) { $d.val(cur); }
+    }
+    renderCheckoutSummary(); renderCart();
+  }
+  function updatePayBoxes() {
+    var m = $('input[name="pay"]:checked').val();
+    $('#cardBox').toggleClass('d-none', m !== 'Card').find('input').prop('required', m === 'Card');
+    $('#upiBox').toggleClass('d-none', m !== 'UPI').find('input').prop('required', m === 'UPI');
+  }
+  function fillSaved() {
+    var u = LF.user(), addrs = u ? u.addresses : [];
+    $('#coSavedWrap').toggleClass('d-none', !addrs.length);
+    $('#coSaved').html('<option value="">— Use a new address —</option>' + addrs.map(function (a) { return '<option value="' + a.id + '">' + esc(a.label + ': ' + a.addr + ' (' + a.pin + ')') + '</option>'; }).join(''));
+    $('#coSaveWrap').toggleClass('d-none', !u);
+  }
+  $('#coSaved').on('change', function () {
+    var u = LF.user(), a = u && u.addresses.filter(function (x) { return x.id === $('#coSaved').val(); })[0];
+    if (!a) { return; }
+    $('#coName').val(a.name); $('#coPhone').val(a.phone); $('#coAddr').val(a.addr); $('#coPin').val(a.pin); updateCoZone();
+  });
+  $('#coPin').on('input', updateCoZone);
+  $('input[name="pay"]').on('change', updatePayBoxes);
+  $('#cNum').on('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 19); this.value = v.replace(/(.{4})/g, '$1 ').trim(); });
+  $('#cExp').on('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 4); this.value = v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v; });
+
   $('#checkoutBtn').on('click', function () {
     if (!state.cart.length) { return toast('Your cart is empty', 'text-bg-danger'); }
+    var bad = state.cart.filter(function (c) { var p = LF.prod(c.id); return !p || p.stock < c.qty * LF.VARIANTS[c.v || 0].u; })[0];
+    if (bad) { return toast('Some items in your cart are no longer in stock. Please update your cart.', 'text-bg-danger'); }
     bootstrap.Offcanvas.getOrCreateInstance('#cartCanvas').hide();
-    $('#orderDone').addClass('d-none'); $('#coFormWrap').removeClass('d-none');
-    $('#checkoutForm').removeClass('was-validated');
-    renderCheckoutSummary();
+    $('#orderDone').addClass('d-none'); $('#coFormWrap').removeClass('d-none'); $('#checkoutForm').removeClass('was-validated');
+    var u = LF.user();
+    if (u) { if (!$('#coName').val()) { $('#coName').val(u.name); } if (!$('#coPhone').val()) { $('#coPhone').val(u.phone); } if (!$('#coEmail').val()) { $('#coEmail').val(u.email); } }
+    $('#coPin').val(state.pin); fillSaved(); updatePayBoxes(); updateCoZone();
     setTimeout(function () { coModal.show(); }, 250);
   });
+
   $('#checkoutForm').on('submit', function (e) {
     e.preventDefault();
+    var mode = $('input[name="pay"]:checked').val();
+    var cn = $('#cNum')[0], ce = $('#cExp')[0], cv = $('#cCvv')[0], up = $('#upiId')[0];
+    [cn, ce, cv, up].forEach(function (el) { el.setCustomValidity(''); });
+    if (mode === 'Card') {
+      var num = cn.value.replace(/\s/g, ''), m = /^(\d{2})\/(\d{2})$/.exec(ce.value), now = new Date();
+      if (num.length < 13 || !luhn(num)) { cn.setCustomValidity('Invalid card number'); }
+      if (!m || +m[1] < 1 || +m[1] > 12 || new Date(2000 + +m[2], +m[1], 0, 23, 59) < now) { ce.setCustomValidity('Invalid expiry'); }
+      if (!/^\d{3,4}$/.test(cv.value)) { cv.setCustomValidity('Invalid CVV'); }
+    }
+    if (mode === 'UPI' && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test($.trim(up.value))) { up.setCustomValidity('Invalid UPI id'); }
+    updateCoZoneValidityOnly();
     if (!this.checkValidity()) { $(this).addClass('was-validated'); return; }
-    var t = totals();
-    var no = 'LF-' + Date.now().toString(36).toUpperCase().slice(-6);
-    var eta = new Date(Date.now() + 24 * 3600 * 1000).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-    saveOrder({
-      no: no, at: new Date().toISOString(), eta: eta,
-      name: $.trim($('#coName').val()), phone: $.trim($('#coPhone').val()), email: $.trim($('#coEmail').val()), addr: $.trim($('#coAddr').val()),
-      pay: $('input[name="pay"]:checked').val(), coupon: state.coupon,
-      lines: state.cart.map(function (c) { var p = byId(c.id); return { name: p.name, emoji: p.emoji, price: p.price, qty: c.qty }; }),
-      sub: t.sub, disc: t.disc, ship: t.ship, total: t.total
-    });
-    lastOrderNo = no;
-    $('#doneName').text($.trim($('#coName').val()).split(' ')[0]);
-    $('#orderNo').text(no); $('#doneEta').text(eta);
-    $('#donePay').text($('input[name="pay"]:checked').val());
-    $('#coFormWrap').addClass('d-none'); $('#orderDone').removeClass('d-none');
-    state.cart = []; state.coupon = null; $('#couponMsg').text('');
-    save(); renderCart(); this.reset();
+    var bad = state.cart.filter(function (c) { return LF.prod(c.id).stock < c.qty * LF.VARIANTS[c.v || 0].u; })[0];
+    if (bad) { return toast('Stock changed – please review your cart', 'text-bg-danger'); }
+
+    var zone = LF.zoneFor($('#coPin').val());
+    function finish(payStatus, ref) {
+      var o = LF.createOrder({
+        name: $.trim($('#coName').val()), phone: $.trim($('#coPhone').val()), email: $.trim($('#coEmail').val()), addr: $.trim($('#coAddr').val()), pin: $.trim($('#coPin').val()),
+        zone: zone, delDate: $('#coDate').val(), slot: $('#coSlot').val(), pay: mode, payStatus: payStatus, payRef: ref
+      });
+      var u = LF.user();
+      if (u && $('#coSave').is(':checked') && !u.addresses.some(function (a) { return a.addr === o.addr && a.pin === o.pin; })) {
+        u.addresses.push({ id: LF.uid('a'), label: 'Address ' + (u.addresses.length + 1), name: o.name, phone: o.phone, addr: o.addr, pin: o.pin }); LF.save();
+      }
+      lastOrderNo = o.no;
+      $('#doneName').text(o.name.split(' ')[0]); $('#orderNo').text(o.no);
+      $('#doneEta').text(o.delDate + ', ' + o.slot); $('#donePay').text(mode === 'COD' ? 'Cash on delivery' : mode + ' (' + payStatus + ')');
+      $('#coFormWrap').addClass('d-none'); $('#orderDone').removeClass('d-none');
+      state.cart = []; state.coupon = null; $('#couponMsg').text(''); LF.saveState(); renderCart(); applyFilters(); renderBest(); renderRecent();
+      $('#checkoutForm')[0].reset(); $('#payOverlay').addClass('d-none');
+      LF.notify(o.uid || o.email, 'Confirmation for ' + o.no + ' sent to ' + (o.email || o.phone));
+      if (LF.onOrdersChanged) { LF.onOrdersChanged(); }
+    }
+    if (mode === 'COD') { finish('Pending', ''); return; }
+    $('#payOverlay').removeClass('d-none');           // simulated gateway
+    setTimeout(function () {
+      if (mode === 'Card' && cn.value.replace(/\s/g, '').slice(-4) === '0002') {
+        $('#payOverlay').addClass('d-none'); toast('Payment declined by the bank (test card ending 0002). Try another card.', 'text-bg-danger'); return;
+      }
+      finish('Paid', 'PAY-' + Math.random().toString(36).slice(2, 10).toUpperCase());
+    }, 1600);
   });
+  function updateCoZoneValidityOnly() { var z = LF.zoneFor($('#coPin').val()); $('#coPin')[0].setCustomValidity(z ? '' : 'Not serviceable'); }
+  $('#viewBillBtn').on('click', function () { coModal.hide(); LF.showBill(lastOrderNo); });
+  $('#trackBtn').on('click', function () { coModal.hide(); location.hash = '#/track/' + lastOrderNo; });
 
   /* ---------- horizontal scrollers ---------- */
   $('.scroll-btn').on('click', function () {
@@ -349,7 +397,7 @@ $(function () {
     $t[0].scrollBy({ left: Math.max($t.innerWidth() * 0.8, 200) * +$(this).data('dir'), behavior: 'smooth' });
   });
 
-  /* ---------- testimonial dots + autoplay ---------- */
+  /* ---------- testimonials ---------- */
   var $testi = $('#testiTrack'), $cards = $testi.children();
   $cards.each(function (i) { $('#testiDots').append('<button aria-label="Review ' + (i + 1) + '"' + (i === 0 ? ' class="active"' : '') + '></button>'); });
   function setActiveDot(i) { $('#testiDots button').removeClass('active').eq(i).addClass('active'); }
@@ -360,16 +408,14 @@ $(function () {
     $cards.each(function (i) { var d = Math.abs(this.offsetLeft - left); if (d < diff) { diff = d; best = i; } });
     setActiveDot(best);
   });
-  setInterval(function () { if (!document.hidden) { goTesti(($('#testiDots .active').index() + 1) % $cards.length); } }, 6000);
+  setInterval(function () { if (!document.hidden && $testi.is(':visible')) { goTesti(($('#testiDots .active').index() + 1) % $cards.length); } }, 6000);
 
-  /* ---------- counters + reveal on scroll ---------- */
+  /* ---------- counters + reveal ---------- */
   function runCounter($el) {
     var target = +$el.data('count');
-    $({ n: 0 }).animate({ n: target }, {
-      duration: 1600, easing: 'swing',
+    $({ n: 0 }).animate({ n: target }, { duration: 1600, easing: 'swing',
       step: function () { $el.text(Math.floor(this.n).toLocaleString('en-US')); },
-      complete: function () { $el.text(target.toLocaleString('en-US')); }
-    });
+      complete: function () { $el.text(target.toLocaleString('en-US')); } });
   }
   $('.section-head, .cat-card, .promo, .blog-card, .testi-card, .about-section .col-lg-6').addClass('fade-up');
   if ('IntersectionObserver' in window) {
@@ -377,29 +423,23 @@ $(function () {
       entries.forEach(function (en) {
         if (!en.isIntersecting) { return; }
         var $e = $(en.target);
-        if ($e.hasClass('counter')) { runCounter($e); }
-        else { $e.addClass('in'); setTimeout(function () { $e.removeClass('fade-up in'); }, 750); }
+        if ($e.hasClass('counter')) { runCounter($e); } else { $e.addClass('in'); setTimeout(function () { $e.removeClass('fade-up in'); }, 750); }
         io.unobserve(en.target);
       });
     }, { threshold: 0.15 });
     $('.counter, .fade-up').each(function () { io.observe(this); });
-  } else {
-    $('.fade-up').addClass('in');
-    $('.counter').each(function () { $(this).text(Number($(this).data('count')).toLocaleString('en-US')); });
-  }
+  } else { $('.fade-up').addClass('in'); $('.counter').each(function () { $(this).text(Number($(this).data('count')).toLocaleString('en-US')); }); }
 
-  /* ---------- header shadow, back-to-top, active nav ---------- */
+  /* ---------- header, nav, misc ---------- */
   var sections = ['home', 'about', 'best', 'promotions', 'blogs', 'footer'];
   $(window).on('scroll', function () {
     var y = $(this).scrollTop(), cur = 'home';
-    $('#siteHeader').toggleClass('scrolled', y > 10);
-    $('#toTop').toggleClass('show', y > 500);
+    $('#siteHeader').toggleClass('scrolled', y > 10); $('#toTop').toggleClass('show', y > 500);
+    if (LF.inView && LF.inView()) { return; }
     sections.forEach(function (id) { var $s = $('#' + id); if ($s.length && $s.offset().top <= y + 160) { cur = id; } });
     $('.nav-list > li > a').removeClass('active').filter('[href="#' + cur + '"]').addClass('active');
   });
   $('#toTop').on('click', function () { $('html, body').animate({ scrollTop: 0 }, 500); });
-
-  /* ---------- newsletter ---------- */
   $('#newsletterForm').on('submit', function (e) {
     e.preventDefault();
     var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($.trim($('#newsEmail').val()));
@@ -407,159 +447,9 @@ $(function () {
     if (ok) { toast('Subscribed! Use code WELCOME5 in your cart.'); this.reset(); }
   });
 
-
-  /* =========================================================
-     Orders & bills
-     ========================================================= */
-  var ORDERS_KEY = 'leafora_orders';
-  var STEPS = ['Confirmed', 'Packed', 'Out for delivery', 'Delivered'];
-  var VAT = 0.05;                      // prices already include 5% VAT
-
-  function normalizeOrder(o) {
-    if (!o || !o.no) { return null; }
-    if (!o.lines) {                    // orders saved by the earlier version
-      o.lines = (o.items || []).map(function (c) {
-        var p = byId(c.id); return p ? { name: p.name, emoji: p.emoji, price: p.price, qty: c.qty } : null;
-      }).filter(Boolean);
-    }
-    var sub = o.lines.reduce(function (s, l) { return s + l.price * l.qty; }, 0);
-    if (o.sub == null) { o.sub = sub; }
-    if (o.total == null) { o.total = sub; }
-    o.disc = o.disc || 0; o.ship = o.ship || 0;
-    o.adj = Math.round((o.total - (o.sub - o.disc + o.ship)) * 100) / 100;   // only non-zero for legacy orders
-    o.at = o.at || new Date().toISOString();
-    return o;
-  }
-  function getOrders() {
-    try { return (JSON.parse(localStorage.getItem(ORDERS_KEY)) || []).map(normalizeOrder).filter(Boolean); }
-    catch (e) { return []; }
-  }
-  function saveOrder(o) {
-    try {
-      var all = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
-      all.push(o); localStorage.setItem(ORDERS_KEY, JSON.stringify(all));
-    } catch (e) { /* ignore */ }
-  }
-  function findOrder(no) {
-    no = $.trim(no).toUpperCase();
-    return getOrders().filter(function (o) { return o.no.toUpperCase() === no; })[0];
-  }
-  function statusIdx(o) {              // simulated progress based on the order's age
-    var mins = (Date.now() - new Date(o.at).getTime()) / 60000;
-    return mins < 5 ? 0 : mins < 120 ? 1 : mins < 1440 ? 2 : 3;
-  }
-  function fmtDate(iso) {
-    return new Date(iso).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  }
-
-  function invoiceHtml(o) {
-    var rows = o.lines.map(function (l) {
-      return '<tr><td>' + l.emoji + ' ' + esc(l.name) + '</td><td class="c">' + l.qty + '</td><td class="r">' + money(l.price) + '</td><td class="r">' + money(l.price * l.qty) + '</td></tr>';
-    }).join('');
-    var vat = o.total - o.total / (1 + VAT), idx = statusIdx(o);
-    var track = STEPS.map(function (st, i) { return '<li class="' + (i <= idx ? 'done' : '') + '"><span></span>' + st + '</li>'; }).join('');
-    return '<div class="invoice">' +
-      '<div class="inv-head"><div><div class="inv-brand">Leafora <small>Organic</small></div><div class="inv-muted">Qwerlad, 18 East 50th Street, New York, NY 10022<br>hello@leafora.com · +1 (033) 8800 0500</div></div>' +
-      '<div class="r"><div class="inv-title">INVOICE</div><div><b>' + esc(o.no) + '</b></div><div class="inv-muted">' + esc(fmtDate(o.at)) + '</div></div></div>' +
-      '<div class="inv-cols"><div><div class="inv-label">Billed to</div><b>' + esc(o.name || '—') + '</b><br>' + esc(o.phone || '') + (o.email ? '<br>' + esc(o.email) : '') + '</div>' +
-      '<div><div class="inv-label">Deliver to</div>' + esc(o.addr || '—') + '</div>' +
-      '<div><div class="inv-label">Payment</div>' + esc(o.pay || '—') + '<br><span class="inv-muted">Status: ' + STEPS[idx] + '</span></div></div>' +
-      '<table class="inv-table"><thead><tr><th>Item</th><th class="c">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<dl class="inv-totals"><div><dt>Subtotal</dt><dd>' + money(o.sub) + '</dd></div>' +
-      (o.disc > 0 ? '<div><dt>Discount' + (o.coupon ? ' (' + esc(o.coupon) + ')' : '') + '</dt><dd>-' + money(o.disc) + '</dd></div>' : '') +
-      (o.adj !== 0 ? '<div><dt>Delivery / discount (adjusted)</dt><dd>' + (o.adj < 0 ? '-' : '') + money(Math.abs(o.adj)) + '</dd></div>' : '<div><dt>Delivery</dt><dd>' + (o.ship ? money(o.ship) : 'Free') + '</dd></div>') +
-      '<div class="grand"><dt>Total paid / payable</dt><dd>' + money(o.total) + '</dd></div>' +
-      '<div class="inv-muted"><dt>Includes VAT (5%)</dt><dd>' + money(vat) + '</dd></div></dl>' +
-      '<ol class="inv-track">' + track + '</ol>' +
-      '<p class="inv-muted text-center mb-0">Thank you for shopping organic! Estimated delivery: ' + esc(o.eta || '24 hours') + '. This is a demo store invoice.</p></div>';
-  }
-
-  function renderOrders() {
-    var all = getOrders().slice().reverse();
-    $('#ordersEmpty').toggle(all.length === 0); $('#acctOrders').text(all.length);
-    $('#ordersList').html(all.map(function (o) {
-      var n = o.lines.reduce(function (s, l) { return s + l.qty; }, 0), i = statusIdx(o);
-      return '<div class="order-row" data-no="' + esc(o.no) + '">' +
-        '<div class="o-main"><b>' + esc(o.no) + '</b><small class="d-block text-muted">' + esc(fmtDate(o.at)) + ' · ' + n + ' item' + (n === 1 ? '' : 's') + '</small></div>' +
-        '<span class="status-pill s' + i + '">' + STEPS[i] + '</span><b class="o-total">' + money(o.total) + '</b>' +
-        '<button class="btn btn-sm btn-green view-bill">View bill</button></div>';
-    }).join(''));
-  }
-  function showList() { $('#invoicePane').addClass('d-none'); $('#ordersListPane').removeClass('d-none'); renderOrders(); }
-  function showInvoice(no) {
-    var o = findOrder(no); if (!o) { return false; }
-    $('#invoiceBody').html(invoiceHtml(o)).data('no', o.no);
-    $('#ordersListPane').addClass('d-none'); $('#invoicePane').removeClass('d-none');
-    return true;
-  }
-  var ordersModal = bootstrap.Modal.getOrCreateInstance('#ordersModal');
-  function openOrders(no) {
-    $('.offcanvas.show').each(function () { bootstrap.Offcanvas.getOrCreateInstance(this).hide(); });
-    function go() { $('#trackMsg').text(''); $('#trackInput').val(''); showList(); if (no) { showInvoice(no); } ordersModal.show(); }
-    if ($('#checkoutModal').hasClass('show')) { $('#checkoutModal').one('hidden.bs.modal', go); coModal.hide(); }
-    else { go(); }
-  }
-
-  $(document).on('click', '.open-orders', function (e) { e.preventDefault(); openOrders(); });
-  $(document).on('click', '.view-bill', function () { showInvoice($(this).closest('.order-row').data('no')); });
-  $(document).on('click', '.order-row .o-main', function () { showInvoice($(this).closest('.order-row').data('no')); });
-  $('#invBack').on('click', showList);
-  $('#viewBillBtn').on('click', function () { openOrders(lastOrderNo); });
-  $('#invPrint').on('click', function () { window.print(); });
-  $('#trackForm').on('submit', function (e) {
-    e.preventDefault();
-    var v = $.trim($('#trackInput').val());
-    if (!v) { return; }
-    if (showInvoice(v)) { $('#trackMsg').text(''); }
-    else { $('#trackMsg').text('No order “' + v + '” found on this device. Check the number and try again.'); }
-  });
-  $('#invDownload').on('click', function () {
-    var no = $('#invoiceBody').data('no'), o = findOrder(no); if (!o) { return; }
-    var css = 'body{font-family:Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#1c2b22}' + INVOICE_CSS;
-    var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice ' + o.no + '</title><style>' + css + '</style></head><body>' + invoiceHtml(o) + '</body></html>';
-    var url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    var a = document.createElement('a'); a.href = url; a.download = 'Leafora-Invoice-' + o.no + '.html';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-  });
-  var INVOICE_CSS = '.invoice{font-size:14px}.inv-head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #2e9e4f;padding-bottom:12px;margin-bottom:14px}' +
-    '.inv-brand{font-size:22px;font-weight:800;color:#0f5a37}.inv-brand small{color:#ff7a1a;font-size:11px;letter-spacing:.14em;text-transform:uppercase}.inv-title{font-size:20px;font-weight:800;color:#2e9e4f}' +
-    '.inv-muted{color:#7a877f;font-size:12px}.r{text-align:right}.c{text-align:center}.inv-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#7a877f;margin-bottom:2px}' +
-    '.inv-cols{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px}.inv-cols>div{flex:1 1 160px}' +
-    '.inv-table{width:100%;border-collapse:collapse;margin-bottom:12px}.inv-table th{background:#e9f7ec;padding:8px;font-size:12px;text-align:left}.inv-table th.r{text-align:right}.inv-table th.c{text-align:center}.inv-table td{padding:8px;border-bottom:1px solid #e6ece7}' +
-    '.inv-totals{margin:0 0 16px auto;max-width:300px}.inv-totals>div{display:flex;justify-content:space-between;padding:3px 0}.inv-totals dt,.inv-totals dd{margin:0;font-weight:500}.inv-totals .grand{border-top:2px solid #1c2b22;margin-top:4px;padding-top:6px;font-size:16px}.inv-totals .grand dt,.inv-totals .grand dd{font-weight:800}' +
-    '.inv-track{list-style:none;display:flex;justify-content:space-between;padding:0;margin:0 0 14px;font-size:11px}.inv-track li{flex:1;text-align:center;color:#9aa6a0}.inv-track li span{display:block;width:14px;height:14px;border-radius:50%;background:#d7e0da;margin:0 auto 4px}.inv-track li.done{color:#0f5a37;font-weight:700}.inv-track li.done span{background:#2e9e4f}';
-
-  /* =========================================================
-     Info / policy pages + link handling
-     ========================================================= */
-  var INFO = {
-    payment: { t: 'Payment & Tax', h: '<h6>Payment methods</h6><p>We accept cash on delivery, card and UPI. This demo store does not take real payments.</p><h6>Tax</h6><p>All prices already include 5% VAT. The VAT amount is shown at the bottom of every bill under <b>My Orders &amp; Bills</b>.</p><h6>Delivery fee</h6><p>Orders of $30 or more (after discounts) ship free; otherwise a flat $3.99 applies.</p><h6>Refunds</h6><p>Approved refunds go back to the original payment method within 3–5 business days.</p>' },
-    terms: { t: 'Terms of Service', h: '<p>By using Leafora Organic you agree to these terms.</p><h6>Orders</h6><p>An order is confirmed once you receive an order number. We may cancel orders if stock runs out and will refund you in full.</p><h6>Pricing</h6><p>Prices and offers can change without notice. Coupons cannot be combined and have no cash value.</p><h6>Your account</h6><p>Please keep your details accurate so we can deliver to you.</p><p class="text-muted small">This is a demo store; the terms are placeholders to replace with your own.</p>' },
-    returns: { t: 'Return Policy', h: '<h6>Fresh produce, meat, dairy</h6><p>If something arrives damaged or not fresh, tell us within 24 hours with a photo and we will replace it or refund you.</p><h6>Packaged goods &amp; drinks</h6><p>Unopened items can be returned within 7 days of delivery.</p><h6>How to start a return</h6><p>Open <b>My Orders &amp; Bills</b>, note your order number and email hello@leafora.com.</p>' },
-    privacy: { t: 'Privacy Policy', h: '<p>In this demo your cart, wishlist and orders are saved only in your own browser (local storage). Nothing is sent to a server. Clear your browser data and they are gone.</p><p>If you connect a real backend, describe here what you collect and why.</p>' },
-    community: { t: 'Community Policy', h: '<p>Be kind and honest in reviews and comments. No spam, hate speech or fake reviews. We may remove content that breaks these rules.</p>' },
-    blog1: { t: 'What You Should Know About Detox', h: '<p>Your liver and kidneys already do the detoxing. Whole fruits, vegetables, fibre and plenty of water simply help them along.</p><p>Skip extreme cleanses. A balanced plate of leafy greens, berries and whole grains beats any juice-only plan.</p>' },
-    blog2: { t: 'Pizza With Chicken, Tomatoes And Basil', h: '<p>Roll out a whole-grain base, spread crushed organic tomatoes, add shredded free-range chicken and bake at 230°C for 12 minutes.</p><p>Finish with fresh basil and a drizzle of olive oil.</p>' },
-    blog3: { t: '5 Reasons You Must Eat Organic Everyday', h: '<ol><li>Fewer synthetic pesticide residues.</li><li>Fresher, seasonal produce.</li><li>Better for soil and pollinators.</li><li>Often richer flavour.</li><li>Supports small local farmers.</li></ol>' }
-  };
-  var infoModal = bootstrap.Modal.getOrCreateInstance('#infoModal');
-  $(document).on('click', '[data-info]', function (e) {
-    e.preventDefault();
-    var d = INFO[$(this).data('info')]; if (!d) { return; }
-    $('#infoTitle').text(d.t); $('#infoBody').html(d.h); infoModal.show();
-  });
-  $(document).on('click', '.open-checkout', function (e) {
-    e.preventDefault();
-    if (!state.cart.length) { toast('Your cart is empty – add something first', 'text-bg-dark'); goToPopular(); return; }
-    $('#checkoutBtn').trigger('click');
-  });
-  // any remaining placeholder link should not jump to the top of the page
-  $(document).on('click', 'a[href="#"]', function (e) {
-    e.preventDefault();
-    if (!$(this).is('[data-info], .open-orders, .open-checkout')) { toast('This link is coming soon', 'text-bg-dark'); }
-  });
+  /* ---------- wishlist drawer button ---------- */
+  $('#wishBtn').on('click', renderWishList);
 
   /* ---------- init ---------- */
-  load();
-  renderBest(); renderPopular(); renderCart(); renderWishList(); refreshHearts();
+  renderBest(); renderPopular(); renderCart(); renderWishList(); renderRecent(); refreshHearts(); updateCompare();
 });
