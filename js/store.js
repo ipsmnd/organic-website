@@ -93,6 +93,7 @@
   }
 
   /* ---------- load / save ---------- */
+  L.prod = function (id) { return L.db.products.filter(function (p) { return p.id === +id; })[0]; };
   function normalizeOrder(o) {
     if (!o || !o.no) { return null; }
     if (!o.lines) {
@@ -103,7 +104,8 @@
     if (o.total == null) { o.total = L.r2(sub); }
     o.disc = o.disc || 0; o.ship = o.ship || 0;
     o.adj = L.r2(o.total - (o.sub - o.disc + o.ship));
-    o.at = o.at || new Date().toISOString();
+    o.total = parseFloat(o.total) || 0; o.sub = parseFloat(o.sub) || 0;
+    if (isNaN(new Date(o.at).getTime())) { o.at = new Date().toISOString(); }
     o.status = o.status || 'Confirmed';
     o.history = o.history || [{ s: 'Confirmed', at: o.at }];
     o.pay = o.pay || 'Cash on delivery'; o.payStatus = o.payStatus || 'Pending';
@@ -116,7 +118,20 @@
   L.saveState = function () { try { localStorage.setItem(ST_KEY, JSON.stringify(L.state)); } catch (e) { /* ignore */ } };
 
   try { L.db = JSON.parse(localStorage.getItem(DB_KEY)); } catch (e) { L.db = null; }
-  if (!L.db || !L.db.products) { L.db = seed(); }
+  if (!L.db || !Array.isArray(L.db.products)) { L.db = seed(); }
+  // repair databases saved by older/partial versions so no screen crashes on missing fields
+  (function (fresh) {
+    ['users', 'orders', 'notes', 'notify', 'zones'].forEach(function (k) { if (!Array.isArray(L.db[k])) { L.db[k] = fresh[k].slice(); } });
+    if (!L.db.reviews || typeof L.db.reviews !== 'object' || Array.isArray(L.db.reviews)) { L.db.reviews = {}; }
+    if (!L.db.coupons || typeof L.db.coupons !== 'object' || Array.isArray(L.db.coupons)) { L.db.coupons = fresh.coupons; }
+    if (!L.db.users.some(function (u) { return u.role === 'admin'; })) { L.db.users.push(fresh.users[1]); }
+    L.db.products = L.db.products.filter(function (p) { return p && p.id != null; }).map(function (p) {
+      p.name = p.name || 'Unnamed product'; p.cat = p.cat || 'packaged'; p.emoji = p.emoji || '🛒';
+      p.price = parseFloat(p.price) || 0; p.old = parseFloat(p.old) || p.price; p.stock = Math.max(0, parseInt(p.stock, 10) || 0);
+      p.img = p.img || ''; p.desc = p.desc || ''; p.best = !!p.best; return p;
+    });
+    L.db.users.forEach(function (u) { u.addresses = u.addresses || []; u.created = u.created || new Date().toISOString(); u.phone = u.phone || ''; });
+  })(seed());
   try { L.state = JSON.parse(localStorage.getItem(ST_KEY)); } catch (e) { L.state = null; }
   L.state = $.extend({ cart: [], wish: [], coupon: null, pin: '', zoneId: '', recent: [], compare: [], uid: '' }, L.state || {});
 
@@ -137,7 +152,6 @@
   L.save(); L.saveState();
 
   /* ---------- products ---------- */
-  L.prod = function (id) { return L.db.products.filter(function (p) { return p.id === +id; })[0]; };
   L.unit = function (p, v) { return L.r2(p.price * (L.VARIANTS[v || 0] || L.VARIANTS[0]).m); };
   L.off = function (p) { return p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0; };
   L.desc = function (p) { return p.desc || L.DESC[p.cat] || ''; };

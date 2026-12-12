@@ -43,9 +43,9 @@ $(function () {
       $('#mobileUser').html('<button class="btn btn-green w-100 mb-3 login-btn" type="button"><i class="bi bi-person"></i> Login / Sign up</button>');
       return;
     }
-    $('#userMenu').html('<button class="user-chip" data-bs-toggle="dropdown" aria-expanded="false">' + avatar(u) + '<span class="d-none d-xl-inline">' + esc(u.name) + '</span></button>' +
+    $('#userMenu').html('<button class="user-chip" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">' + avatar(u) + '<span class="d-none d-xl-inline">' + esc(u.name) + '</span><i class="bi bi-chevron-down small"></i></button>' +
       '<ul class="dropdown-menu dropdown-menu-end shadow border-0"><li class="dropdown-header">' + esc(u.email) + '</li>' +
-      '<li><a class="dropdown-item" href="#/account">My Account</a></li><li><a class="dropdown-item" href="#/account/orders">My Orders &amp; Bills</a></li><li><a class="dropdown-item" href="#/track">Track an order</a></li>' +
+      '<li><a class="dropdown-item" href="#/account">My Account</a></li>' + ACC_TABS.map(function (t) { return '<li><a class="dropdown-item ps-4" href="#/account/' + t[0] + '"><i class="bi ' + t[1] + '"></i> ' + t[2] + '</a></li>'; }).join('') + '<li><a class="dropdown-item" href="#/track">Track an order</a></li>' +
       (u.role === 'admin' ? '<li><a class="dropdown-item text-success fw-semibold" href="#/admin">Admin panel</a></li>' : '') +
       '<li><hr class="dropdown-divider"></li><li><button class="dropdown-item text-danger logout-btn" type="button">Log out</button></li></ul>');
     $('#mobileUser').html('<a href="#/account" class="profile-card" data-bs-dismiss="offcanvas">' + avatar(u) + '<span><b>' + esc(u.name) + '</b><small>My account · orders &amp; bills</small></span><i class="bi bi-chevron-right ms-auto"></i></a>' +
@@ -278,9 +278,34 @@ $(function () {
       body = ns.length ? ns.map(function (n) { return '<div class="note"><i class="bi bi-envelope"></i><div>' + esc(n.msg) + '<small class="d-block text-muted">' + esc(LF.fmtDate(n.at)) + ' · simulated email/SMS</small></div></div>'; }).join('') : '<p class="text-muted">No notifications yet.</p>';
     }
     return '<div class="container acc"><div class="account-card"><span>' + avatar(u, 'avatar-lg') + '</span><div><h5 class="mb-0">' + esc(u.name) + '</h5><small class="text-muted">' + esc(u.email) + ' · ' + (u.role === 'admin' ? 'Administrator' : 'Leafora member') + '</small></div>' +
-      (u.role === 'admin' ? '<a href="#/admin" class="btn btn-sm btn-outline-success ms-auto">Admin panel</a>' : '') + '</div>' +
+      (u.role === 'admin' ? '<a href="#/admin" class="btn btn-sm btn-outline-success ms-auto">Admin panel</a>' : '') + '<div class="dropdown' + (u.role === 'admin' ? '' : ' ms-auto') + '"><button type="button" class="btn btn-sm btn-green dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account sub menu"><i class="bi bi-list"></i> Account menu</button><ul class="dropdown-menu dropdown-menu-end shadow border-0">' + ACC_TABS.map(function (t) { return '<li><a class="dropdown-item' + (t[0] === tab ? ' active' : '') + '" href="#/account/' + t[0] + '"><i class="bi ' + t[1] + '"></i> ' + t[2] + '</a></li>'; }).join('') + '</ul></div><button type="button" class="btn btn-sm btn-outline-danger logout-btn"><i class="bi bi-box-arrow-right"></i> Logout</button></div>' +
       '<ul class="nav acc-tabs">' + ACC_TABS.map(function (t) { return '<li><a href="#/account/' + t[0] + '" class="' + (t[0] === tab ? 'active' : '') + '"><i class="bi ' + t[1] + '"></i> ' + t[2] + '</a></li>'; }).join('') + '</ul><div class="acc-body">' + body + '</div></div>';
   };
+  function adminLoginPage() {
+    var u = LF.user(), note = u ? '<div class="alert alert-warning small py-2">You are signed in as <b>' + esc(u.email) + '</b>, which is not an admin account. Log in with an admin account below.</div>' : '';
+    return '<div class="container py-5"><div class="admin-login mx-auto">' +
+      '<div class="text-center mb-3"><span class="al-icon"><i class="bi bi-shield-lock"></i></span><h3 class="mt-2 mb-1">Admin login</h3><small class="text-muted">Leafora Organic store management</small></div>' + note +
+      '<form id="adminLoginForm" novalidate><div class="mb-3"><label class="form-label" for="alEmail">Admin email</label><input class="form-control" id="alEmail" type="email" required autocomplete="username"></div>' +
+      '<div class="mb-2"><label class="form-label" for="alPass">Password</label><div class="input-group"><input class="form-control" id="alPass" type="password" required autocomplete="current-password"><button class="btn btn-outline-secondary" type="button" id="alToggle" aria-label="Show or hide password"><i class="bi bi-eye"></i></button></div></div>' +
+      '<small id="alMsg" class="text-danger d-block mb-2" role="alert"></small><button class="btn btn-green w-100" type="submit"><i class="bi bi-box-arrow-in-right"></i> Login to dashboard</button></form>' +
+      '<div class="demo-box mt-3"><small class="text-muted d-block mb-1">Demo admin:</small><button type="button" class="btn btn-sm btn-outline-secondary" id="alFill">Fill admin details</button></div>' +
+      '<p class="small text-muted mt-3 mb-0">Demo only: client-side login is not secure. Use a real backend for production.</p>' +
+      '<div class="text-center mt-3"><a href="#home" class="small">&larr; Back to store</a></div></div></div>';
+  }
+  $(document).on('submit', '#adminLoginForm', function (e) {
+    e.preventDefault();
+    var em = $.trim($('#alEmail').val()), pw = $('#alPass').val();
+    if (!em || !pw) { return $('#alMsg').text('Enter your email and password.'); }
+    var u = LF.login(em, pw);
+    if (!u) { return $('#alMsg').text('Wrong email or password.'); }
+    if (u.role !== 'admin') { LF.logout(); renderUserMenu(); return $('#alMsg').text('This account is not an admin.'); }
+    renderUserMenu(); toast('Welcome, ' + u.name.split(' ')[0] + '!'); route();
+  });
+  $(document).on('click', '#alFill', function () { $('#alEmail').val('admin@leafora.com'); $('#alPass').val('Admin@123'); });
+  $(document).on('click', '#alToggle', function () {
+    var $i = $('#alPass'), show = $i.attr('type') === 'password'; $i.attr('type', show ? 'text' : 'password');
+    $(this).find('i').toggleClass('bi-eye', !show).toggleClass('bi-eye-slash', show);
+  });
   function loginPrompt(msg) { return '<div class="container py-5 text-center"><div class="cart-empty"><span>🔒</span><p>' + msg + '</p><button class="btn btn-green login-btn">Login / Sign up</button></div></div>'; }
   $(document).on('submit', '#findForm', function (e) {
     e.preventDefault(); var o = LF.findOrder($('#findNo').val()), u = LF.user();
@@ -363,7 +388,7 @@ $(function () {
   var AD_TABS = [['dashboard', 'Dashboard'], ['orders', 'Orders'], ['products', 'Products'], ['coupons', 'Coupons'], ['zones', 'Delivery zones'], ['customers', 'Customers']];
   function live(o) { return o.status !== 'Cancelled'; }
   views.admin = function (tab) {
-    if (!LF.isAdmin()) { setTimeout(function () { needLogin(); }, 50); return loginPrompt('Admin login required.<br><small class="text-muted">Demo admin: admin@leafora.com / Admin@123</small>'); }
+    if (!LF.isAdmin()) { return adminLoginPage(); }
     tab = tab || 'dashboard'; var body = '', os = LF.db.orders;
     if (tab === 'dashboard') {
       var rev = os.filter(live).reduce(function (s, o) { return s + o.total; }, 0), n = os.filter(live).length;
@@ -413,7 +438,7 @@ $(function () {
         return '<tr><td>' + avatar(u, 'avatar-sm') + ' ' + esc(u.name) + (u.role === 'admin' ? ' <span class="badge text-bg-success">admin</span>' : '') + '</td><td>' + esc(u.email) + '<small class="d-block text-muted">' + esc(u.phone) + '</small></td><td>' + uo.length + '</td><td>' + money(uo.reduce(function (s, o) { return s + o.total; }, 0)) + '</td><td>' + esc(new Date(u.created).toLocaleDateString()) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     }
-    return '<div class="container adm"><div class="d-flex align-items-center mb-3"><h2 class="section-title mb-0"><i class="bi bi-speedometer2"></i> Admin panel</h2></div><ul class="nav acc-tabs">' +
+    return '<div class="container adm"><div class="d-flex align-items-center flex-wrap gap-2 mb-3"><h2 class="section-title mb-0 me-auto"><i class="bi bi-speedometer2"></i> Admin panel</h2><small class="text-muted"><i class="bi bi-person-circle"></i> ' + esc(LF.user().email) + '</small><a href="#home" class="btn btn-sm btn-outline-secondary">View store</a><button type="button" class="btn btn-sm btn-outline-danger logout-btn"><i class="bi bi-box-arrow-right"></i> Logout</button></div><ul class="nav acc-tabs">' +
       AD_TABS.map(function (t) { return '<li><a href="#/admin/' + t[0] + '" class="' + (t[0] === tab ? 'active' : '') + '">' + t[1] + '</a></li>'; }).join('') + '</ul><div class="acc-body">' + body + '</div></div>';
   };
   function refreshShop() { LF.applyFilters(); LF.renderCart(); LF.renderRecent(); $('#bestTrack').html(LF.db.products.filter(function (p) { return p.best; }).map(LF.cardHtml).join('')); LF.refreshHearts(); }
