@@ -1,0 +1,45 @@
+{
+  "note": "Demo login accounts for MND Organic. Loaded by js/views.js and added to the browser's store once (matched by email). Demo only: these passwords are public, never put real passwords here.",
+  "users": [
+    {
+      "name": "Store Manager",
+      "email": "manager@mndorganic.com",
+      "password": "Manager@123",
+      "role": "admin",
+      "phone": "9000000001",
+      "address": null
+    },
+    {
+      "name": "Ravi Kumar",
+      "email": "ravi@example.com",
+      "password": "Ravi@123",
+      "role": "customer",
+      "phone": "9000000002",
+      "address": { "label": "Home", "addr": "Flat 12, Srinivasa Residency, Ameerpet, Hyderabad", "pin": "500016" }
+    },
+    {
+      "name": "Sneha Reddy",
+      "email": "sneha@example.com",
+      "password": "Sneha@123",
+      "role": "customer",
+      "phone": "9000000003",
+      "address": { "label": "Home", "addr": "Plot 45, SR Nagar, Hyderabad", "pin": "500038" }
+    },
+    {
+      "name": "Arjun Rao",
+      "email": "arjun@example.com",
+      "password": "Arjun@123",
+      "role": "customer",
+      "phone": "9000000004",
+      "address": { "label": "Office", "addr": "4th Floor, Cyber Towers, Madhapur, Hyderabad", "pin": "500081" }
+    },
+    {
+      "name": "Priya Sharma",
+      "email": "priya@example.com",
+      "password": "Priya@123",
+      "role": "customer",
+      "phone": "9000000005",
+      "address": { "label": "Home", "addr": "House 7, Begumpet, Hyderabad", "pin": "500016" }
+    }
+  ]
+}

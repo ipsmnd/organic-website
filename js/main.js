@@ -1,5 +1,5 @@
 /* =========================================================
-   Leafora – storefront UI (jQuery + Bootstrap 5)
+   MND Organic – storefront UI (jQuery + Bootstrap 5)
    Cards · filters · pagination · compare · recently viewed ·
    cart · delivery check · wishlist · quick view · checkout + payment
    Depends on js/store.js (window.LF)
@@ -9,7 +9,8 @@ $(function () {
   var state = LF.state, money = LF.money, esc = LF.esc, toast = LF.toast;
   var PER = 10;
   var F = { cat: 'all', q: '', sort: 'default', min: '', max: '', rating: 0, stock: false, page: 1 };
-  var GROUPS = { produce: ['vegetables', 'fruits'], meat: ['meat', 'fish'] };
+  var GROUPS = { produce: ['vegetables', 'fruits'], meat: ['meat', 'fish'], kirana: LF.KIRANA };
+  var KIRANA_ICON = { staples: '🌾', oils: '🫙', spices: '🌶️', sugarsalt: '🧂', snacks: '🍪', drinks: '☕', dairy: '🥛', personal: '🧴', cleaning: '🧽', baby: '👶', pooja: '🪔', dailyneeds: '🔋', canned: '🥫', sauces: '🍯', bakery: '🥐', baking: '🧁', frozen: '🧊', pets: '🐾' };
 
   /* ---------- product cards ---------- */
   function cardHtml(p) {
@@ -23,7 +24,7 @@ $(function () {
       '<button class="wish-btn' + (w ? ' active' : '') + '" aria-label="Toggle wishlist"><i class="bi ' + (w ? 'bi-heart-fill' : 'bi-heart') + '"></i></button>' +
       '<button class="cmp-btn' + (cmp ? ' active' : '') + '" aria-label="Compare" title="Compare"><i class="bi bi-arrow-left-right"></i></button>' +
       '<div class="p-img qv-open" role="button" tabindex="0" aria-label="Quick view ' + esc(p.name) + '">' + LF.visual(p) + '</div>' +
-      '<small class="p-cat">' + p.cat + '</small>' +
+      '<small class="p-cat">' + LF.catName(p.cat) + '</small>' +
       '<h6 class="p-name"><a href="#/product/' + p.id + '">' + esc(p.name) + '</a></h6>' +
       '<div class="p-stars">' + LF.stars(r.avg) + ' <small class="text-muted">(' + r.count + ')</small></div>' +
       (!out && p.stock <= 5 ? '<small class="low-stock">Only ' + p.stock + ' left</small>' : '') +
@@ -72,7 +73,21 @@ $(function () {
     var n = (F.min !== '' ? 1 : 0) + (F.max !== '' ? 1 : 0) + (F.rating ? 1 : 0) + (F.stock ? 1 : 0);
     $('#filterToggle .fcount').text(n || '').toggle(n > 0);
   }
-  function applyFilters() { renderPopular(); refreshHearts(); updateCompare(); }
+  // home page "Kirana Store" tiles with live product counts
+  function renderKirana() {
+    $('#kiranaGrid').html(LF.KIRANA.map(function (c) {
+      var n = LF.db.products.filter(function (p) { return p.cat === c; }).length;
+      return '<a href="#popular" class="kirana-tile cat-link" data-cat="' + c + '"><span>' + (LF.customCat(c) ? esc(LF.customCat(c).emoji) : KIRANA_ICON[c] || '🛒') + '</span><b>' + esc(LF.catName(c)) + '</b><small>' + n + ' item' + (n === 1 ? '' : 's') + '</small></a>';
+    }).join(''));
+  }
+  // categories created in the dashboard: add them to the All Categories menu and the mobile chips
+  function renderCustomCats() {
+    $('.cc-item').remove();
+    var cs = LF.db.cats || []; if (!cs.length) { return; }
+    $('.dropdown-item.cat-link[data-cat="kitchen"]').parent().after(cs.map(function (x) { return '<li class="cc-item"><a class="dropdown-item cat-link" data-cat="' + x.key + '" href="#popular">' + esc(x.emoji + ' ' + x.name) + '</a></li>'; }).join(''));
+    $('.chip.cat-link[data-cat="kirana"]').after(cs.map(function (x) { return '<a class="chip cat-link cc-item" data-cat="' + x.key + '" href="#popular" data-bs-dismiss="offcanvas">' + esc(x.emoji + ' ' + x.name) + '</a>'; }).join(''));
+  }
+  function applyFilters() { renderPopular(); refreshHearts(); updateCompare(); renderKirana(); renderCustomCats(); }
   LF.applyFilters = applyFilters;
   function goPopular() {
     if (LF.inView && LF.inView()) { location.hash = '#popular'; return; }
@@ -127,7 +142,7 @@ $(function () {
   LF.refreshHearts = refreshHearts;
   function renderWishList() {
     $('#wishList').html(state.wish.map(LF.prod).filter(Boolean).map(function (p) {
-      return '<li class="cart-item" data-id="' + p.id + '"><span class="ci-emoji">' + LF.visual(p) + '</span><div class="ci-info"><strong>' + esc(p.name) + '</strong><small>' + p.cat + ' · <b>' + money(p.price) + '</b></small>' +
+      return '<li class="cart-item" data-id="' + p.id + '"><span class="ci-emoji">' + LF.visual(p) + '</span><div class="ci-info"><strong>' + esc(p.name) + '</strong><small>' + LF.catName(p.cat) + ' · <b>' + money(p.price) + '</b></small>' +
         (p.stock > 0 ? '<button class="btn btn-sm btn-green mt-1 wl-add"><i class="bi bi-cart-plus"></i> Add to cart</button>' : '<small class="text-danger d-block">Out of stock</small>') +
         '</div><button class="ci-remove wl-remove" aria-label="Remove"><i class="bi bi-x-lg"></i></button></li>';
     }).join(''));
@@ -167,7 +182,7 @@ $(function () {
       row('', function (p) { return '<div class="cmp-img">' + LF.visual(p) + '</div><a href="#/product/' + p.id + '" data-bs-dismiss="modal"><b>' + esc(p.name) + '</b></a>'; }) +
       row('Price', function (p) { return '<b class="text-success">' + money(p.price) + '</b>' + (p.old > p.price ? ' <del class="text-muted small">' + money(p.old) + '</del>' : ''); }) +
       row('Rating', function (p) { var r = LF.rating(p); return '<span class="p-stars">' + LF.stars(r.avg) + '</span> ' + r.avg.toFixed(1); }) +
-      row('Category', function (p) { return p.cat; }) +
+      row('Category', function (p) { return LF.catName(p.cat); }) +
       row('Availability', function (p) { return p.stock > 0 ? '<span class="text-success">In stock (' + p.stock + ')</span>' : '<span class="text-danger">Out of stock</span>'; }) +
       row('Details', function (p) { return '<small>' + esc(LF.desc(p)) + '</small>'; }) +
       row('', function (p) { return p.stock > 0 ? '<button class="btn btn-sm btn-green cmp-add" data-id="' + p.id + '">Add to cart</button>' : '<a class="btn btn-sm btn-outline-success" href="#/product/' + p.id + '" data-bs-dismiss="modal">Notify me</a>'; }) +
@@ -251,7 +266,7 @@ $(function () {
   $('#pinForm').on('submit', function (e) {
     e.preventDefault();
     var pin = $.trim($('#pinInput').val());
-    if (pin.length < 4) { return $('#pinMsg').attr('class', 'd-block mb-2 text-danger').text('Enter a valid pincode (at least 4 digits).'); }
+    if (!LF.validPin(pin)) { return $('#pinMsg').attr('class', 'd-block mb-2 text-danger').text('Enter a valid 6-digit pincode.'); }
     var z = LF.setPin(pin); renderCart();
     if (!z) { $('#pinMsg').attr('class', 'd-block mb-2 text-danger').text('✗ Sorry, we don’t deliver to ' + pin + ' yet.'); }
   });
@@ -263,7 +278,7 @@ $(function () {
     e.preventDefault();
     var p = LF.prod($(this).closest('.product-card').data('id')); if (!p) { return; }
     var r = LF.rating(p);
-    $('#qvBody').attr('data-id', p.id); $('#qvEmoji').html(LF.visual(p)); $('#qvCat').text(p.cat); $('#qvName').text(p.name);
+    $('#qvBody').attr('data-id', p.id); $('#qvEmoji').html(LF.visual(p)); $('#qvCat').text(LF.catName(p.cat)); $('#qvName').text(p.name);
     $('#qvStars').html(LF.stars(r.avg) + ' <small class="text-muted">' + r.avg.toFixed(1) + ' (' + r.count + ')</small>');
     $('#qvPrice').html(money(p.price) + (p.old > p.price ? ' <del class="text-muted fs-6 fw-normal">' + money(p.old) + '</del> <span class="badge bg-warning text-dark fs-6 align-middle">-' + LF.off(p) + '%</span>' : ''));
     $('#qvDesc').text(LF.desc(p)); $('#qvQty').val(1);
@@ -295,11 +310,11 @@ $(function () {
       '<div><dt>Delivery</dt><dd>' + (t.ship ? money(t.ship) : 'Free') + '</dd></div><div class="grand"><dt>Total</dt><dd>' + money(t.total) + '</dd></div>');
   }
   function updateCoZone() {
-    var pin = $.trim($('#coPin').val()), $m = $('#coZoneMsg'), $d = $('#coDate'), z = pin.length >= 4 ? LF.setPin(pin) : null;
+    var pin = $.trim($('#coPin').val()), $m = $('#coZoneMsg'), $d = $('#coDate'), z = LF.validPin(pin) ? LF.setPin(pin) : null;
     if (!z) {
       $d.html('<option value="">Enter pincode first</option>').prop('disabled', true);
-      $m.attr('class', pin.length >= 4 ? 'text-danger' : 'text-muted').text(pin.length >= 4 ? '✗ Sorry, we don’t deliver to this pincode yet.' : 'We’ll check delivery availability and fee.');
-      $('#coPin')[0].setCustomValidity(pin.length >= 4 ? 'Not serviceable' : 'Required');
+      $m.attr('class', LF.validPin(pin) ? 'text-danger' : 'text-muted').text(LF.validPin(pin) ? '✗ Sorry, we don’t deliver to this pincode yet.' : 'Enter your 6-digit pincode to check delivery and fee.');
+      $('#coPin')[0].setCustomValidity(LF.validPin(pin) ? 'Not serviceable' : 'Required');
     } else {
       $('#coPin')[0].setCustomValidity('');
       $m.attr('class', 'text-success').text('✓ ' + z.name + ' · fee ' + money(z.fee) + ' (free over ' + money(z.freeOver) + ') · ' + etaText(z));
@@ -451,5 +466,5 @@ $(function () {
   $('#wishBtn').on('click', renderWishList);
 
   /* ---------- init ---------- */
-  renderBest(); renderPopular(); renderCart(); renderWishList(); renderRecent(); refreshHearts(); updateCompare();
+  renderBest(); renderPopular(); renderKirana(); renderCustomCats(); renderCart(); renderWishList(); renderRecent(); refreshHearts(); updateCompare();
 });
