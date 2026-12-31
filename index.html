@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MND Organic – Choose delicacy, the best healthy way to life</title>
   <meta name="description" content="MND Organic, Ameerpet, Hyderabad – fresh organic vegetables, fruits, meat, drinks and spices delivered to your door.">
+  <meta name="keywords" content="organic food, organic vegetables, fresh fruits, meat, drinks, spices, kirana, grocery delivery, Ameerpet, Hyderabad">
+  <meta name="author" content="MND Organic">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2e9e4f">
+  <link rel="icon" type="image/svg+xml" href="images/logo/logo-mark.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/logo/favicon-32.png">
+  <link rel="apple-touch-icon" href="images/logo/apple-touch-icon.png">
+
+  <!-- Social sharing (Open Graph / Twitter) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MND Organic">
+  <meta property="og:title" content="MND Organic – Choose delicacy, the best healthy way to life">
+  <meta property="og:description" content="Fresh organic vegetables, fruits, meat, drinks and spices delivered to your door in Ameerpet, Hyderabad.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="MND Organic – Choose delicacy, the best healthy way to life">
+  <meta name="twitter:description" content="Fresh organic vegetables, fruits, meat, drinks and spices delivered to your door in Ameerpet, Hyderabad.">
 
   <!-- Fonts, Bootstrap 5, Bootstrap Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +31,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
   <!-- Custom styles -->
   <link href="css/style.css" rel="stylesheet">
+  <link href="css/motion.css" rel="stylesheet">
 </head>
 <body>
 
@@ -27,7 +44,7 @@
       </button>
 
       <a class="brand" href="#home" aria-label="MND Organic home">
-        <span class="brand-mark"><i class="bi bi-flower1"></i></span>
+        <img class="brand-mark" src="images/logo/logo-mark.svg" alt="" width="38" height="38">
         <span class="brand-text">MND<small>Organic</small></span>
       </a>
 
@@ -97,7 +114,7 @@
 <!-- Mobile menu -->
 <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
   <div class="offcanvas-header">
-    <h5 class="offcanvas-title brand-text" id="mobileMenuLabel">MND<small>Organic</small></h5>
+    <h5 class="offcanvas-title brand" id="mobileMenuLabel"><img class="brand-mark" src="images/logo/logo-mark.svg" alt="" width="38" height="38"><span class="brand-text">MND<small>Organic</small></span></h5>
     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
@@ -693,10 +710,11 @@
         <div class="store-btns">
           <a href="#" class="store-btn"><i class="bi bi-apple"></i><span><small>Download on the</small>App Store</span></a>
           <a href="#" class="store-btn"><i class="bi bi-google-play"></i><span><small>Get it on</small>Google Play</span></a>
+          <a href="downloads/mnd-organic.apk" download class="store-btn store-btn-apk" aria-label="Download the MND Organic Android app (APK)"><i class="bi bi-android2"></i><span><small>Download for</small>Android (APK)</span></a>
         </div>
       </div>
       <div class="col-lg-5 text-center">
-        <div class="phone-mock"><div class="phone-screen"><span>🍅</span><span>🥑</span><span>🍊</span><span>🥕</span><b>MND Organic</b></div></div>
+        <div class="phone-mock"><div class="phone-screen"><span>🍅</span><span>🥑</span><span>🍊</span><span>🥕</span><b><img src="images/logo/logo-mark.svg" alt="" width="28" height="28" style="border-radius:8px;vertical-align:middle;margin-right:.35rem">MND Organic</b></div></div>
       </div>
     </div>
   </div>
@@ -762,7 +780,7 @@
   <div class="container">
     <div class="row g-4">
       <div class="col-lg-4 col-md-6">
-        <a class="brand mb-3" href="#home"><span class="brand-mark"><i class="bi bi-flower1"></i></span><span class="brand-text">MND<small>Organic</small></span></a>
+        <a class="brand mb-3" href="#home"><img class="brand-mark" src="images/logo/logo-mark.svg" alt="" width="38" height="38"><span class="brand-text">MND<small>Organic</small></span></a>
         <p class="mb-2"><i class="bi bi-geo-alt"></i> MND Organic, Ameerpet, Hyderabad, Telangana 500016</p>
         <div class="socials">
           <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
@@ -820,5 +838,6 @@
 <script src="js/main.js"></script>
 <script src="js/cities.js"></script>
 <script src="js/views.js"></script>
+<script src="js/motion.js"></script>
 </body>
 </html>

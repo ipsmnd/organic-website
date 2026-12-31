@@ -811,7 +811,7 @@ $(function () {
       }
     }
     var cur = AD_TABS.filter(function (t) { return t[0] === tab; })[0] || AD_TABS[0];
-    return '<div class="container-fluid dash"><aside class="dash-side"><div class="dash-brand"><span class="brand-mark"><i class="bi bi-flower1"></i></span><span>MND <small>Organic</small></span></div><nav><ul>' +
+    return '<div class="container-fluid dash"><aside class="dash-side"><div class="dash-brand"><img class="brand-mark" src="images/logo/logo-mark.svg" alt="" width="38" height="38"><span>MND <small>Organic</small></span></div><nav><ul>' +
       AD_TABS.map(function (t) { return '<li><a href="#/admin/' + t[0] + '" class="' + (t[0] === cur[0] ? 'active' : '') + '"><i class="bi ' + t[2] + '"></i> ' + t[1] + '</a></li>'; }).join('') +
       '</ul></nav><div class="dash-side-foot"><a href="#home"><i class="bi bi-shop"></i> View store</a></div></aside>' +
       '<section class="dash-main"><div class="dash-top"><div class="me-auto"><small class="text-muted">Dashboard</small><h2 class="section-title mb-0"><i class="bi ' + cur[2] + '"></i> ' + cur[1] + '</h2></div><small class="text-muted d-none d-sm-inline"><i class="bi bi-person-circle"></i> ' + esc(LF.user().email) + '</small><button type="button" class="btn btn-sm btn-outline-danger logout-btn"><i class="bi bi-box-arrow-right"></i> Logout</button></div>' +

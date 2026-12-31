@@ -66,8 +66,11 @@ $(function () {
     var pg = '';
     if (pages > 1) {
       pg += '<button data-p="' + (F.page - 1) + '"' + (F.page === 1 ? ' disabled' : '') + ' aria-label="Previous"><i class="bi bi-chevron-left"></i></button>';
-      for (var i = 1; i <= pages; i++) { pg += '<button data-p="' + i + '"' + (i === F.page ? ' class="active"' : '') + '>' + i + '</button>'; }
+      // only 2 page numbers at a time: current + next (or previous + current on the last page)
+      var start = Math.min(F.page, pages - 1);
+      for (var i = start; i <= start + 1; i++) { pg += '<button data-p="' + i + '"' + (i === F.page ? ' class="active"' : '') + '>' + i + '</button>'; }
       pg += '<button data-p="' + (F.page + 1) + '"' + (F.page === pages ? ' disabled' : '') + ' aria-label="Next"><i class="bi bi-chevron-right"></i></button>';
+      pg += '<span class="pager-info">Page ' + F.page + ' of ' + pages + '</span>';
     }
     $('#pager').html(pg);
     var n = (F.min !== '' ? 1 : 0) + (F.max !== '' ? 1 : 0) + (F.rating ? 1 : 0) + (F.stock ? 1 : 0);

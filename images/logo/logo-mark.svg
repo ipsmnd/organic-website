@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="MND Organic">
+  <title>MND Organic</title>
+  <defs><linearGradient id="mndg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3cb35f"/><stop offset="1" stop-color="#1f8443"/></linearGradient></defs>
+  <g transform="translate(0 0) scale(1)"><rect width="512" height="512" rx="124" fill="url(#mndg)"/>
+  <path d="M146 400 Q256 356 366 400" fill="none" stroke="#ff7a1a" stroke-width="32" stroke-linecap="round"/>
+  <path d="M256 384 C256 340 252 300 248 268" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>
+  <path d="M250 292 C176 300 118 252 116 154 C204 148 262 204 250 292 Z" fill="#fff"/>
+  <path d="M236 276 C206 244 176 212 150 184" fill="none" stroke="#2e9e4f" stroke-width="9" stroke-linecap="round"/>
+  <path d="M252 258 C262 160 324 112 404 118 C410 214 344 270 252 258 Z" fill="#fff"/>
+  <path d="M270 240 C304 208 338 176 372 148" fill="none" stroke="#2e9e4f" stroke-width="9" stroke-linecap="round"/></g>
+</svg>
